@@ -3,12 +3,14 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppConfigModule } from '../config/config.module';
 import { AiModule } from '../ai/ai.module';
+import { BillsModule } from '../bills/bills.module';
 import { HealthController } from '../health/health.controller';
 
 @Module({
   imports: [
     AppConfigModule,
     AiModule,
+    BillsModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
   controllers: [HealthController],

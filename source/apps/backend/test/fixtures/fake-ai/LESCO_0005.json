@@ -1,0 +1,54 @@
+{
+  "sourceImage": "docs/train/bills/LESCO_0005.png",
+  "transcription": {
+    "isElectricityBill": true,
+    "providerPrinted": "LAHORE ELECTRIC SUPPLY COMPANY",
+    "fields": {
+      "tariff": { "raw": "A-1b(03)T", "evidence": "TARIFF A-1b(03)T" },
+      "sanctioned_load_kw": { "raw": "10", "evidence": "SAN LOAD 10" },
+      "bill_month": { "raw": "JUL 2026", "evidence": "BILL MONTH JUL 2026" },
+      "reading_date": { "raw": "17 JUL 26", "evidence": "READING DATE 17 JUL 26" },
+      "issue_date": { "raw": "20 JUL 26", "evidence": "ISSUE DATE 20 JUL 26" },
+      "due_date": { "raw": "30 JUL 26", "evidence": "DUE DATE 30 JUL 26" },
+      "previous_reading": { "raw": null, "evidence": null },
+      "current_reading": { "raw": null, "evidence": null },
+      "units_consumed": { "raw": null, "evidence": null },
+      "total_charges": { "raw": "17,367.77", "evidence": "Net Electricity Charges 17,367.77" },
+      "total_taxes": { "raw": "3,358.23", "evidence": "Taxes 3,358.23" },
+      "current_bill": { "raw": "20726", "evidence": "Current Bill 20726" },
+      "arrears": { "raw": "-75496", "evidence": "Arrears -75496" },
+      "payable_within_due_date": { "raw": "54770CR", "evidence": "PAYABLE WITHIN DUE DATE 54770CR" },
+      "payable_after_due_date": { "raw": null, "evidence": "PAYABLE AFTER DUE DATE NOT TO BE PAID" }
+    },
+    "charges": [
+      { "label": "Total Electricity Charges", "raw": "17,367.77", "section": "Bill Charges Breakdown", "suggestedType": "energy" }
+    ],
+    "taxes": [],
+    "meters": [
+      { "kind": "import", "previous": "11561", "current": "12578", "units": "1,017", "multiplier": "1" },
+      { "kind": "export", "previous": "3260", "current": "3562", "units": "302", "multiplier": "1" },
+      { "kind": "unknown", "previous": "21822", "current": "22859", "units": "1,037", "multiplier": "1" },
+      { "kind": "unknown", "previous": "5", "current": "5", "units": null, "multiplier": "1" }
+    ],
+    "history": [
+      { "month": "JUL 25", "units": "781", "billed": "-35,552", "paid": null, "paidOn": null },
+      { "month": "AUG 25", "units": "225", "billed": "-21,364", "paid": null, "paidOn": null },
+      { "month": "SEP 25", "units": "-142", "billed": "-22,475", "paid": null, "paidOn": null },
+      { "month": "OCT 25", "units": "-176", "billed": "-21,274", "paid": null, "paidOn": null },
+      { "month": "NOV 25", "units": "-440", "billed": "-20,094", "paid": null, "paidOn": null },
+      { "month": "DEC 25", "units": "-162", "billed": "-29,501", "paid": null, "paidOn": null },
+      { "month": "JAN 26", "units": "359", "billed": "-8,052", "paid": null, "paidOn": null },
+      { "month": "FEB 26", "units": "-809", "billed": "-6,686", "paid": null, "paidOn": null },
+      { "month": "MAR 26", "units": "-818", "billed": "-38,209", "paid": null, "paidOn": null },
+      { "month": "APR 26", "units": "-402", "billed": "-34,226", "paid": null, "paidOn": null },
+      { "month": "MAY 26", "units": "-1955", "billed": "-30,243", "paid": null, "paidOn": null },
+      { "month": "JUN 26", "units": "-152", "billed": "-75,496", "paid": null, "paidOn": null }
+    ],
+    "latePayment": [],
+    "fuelAdjustment": { "raw": null, "referenceMonth": null },
+    "netMetering": { "printedIndicator": "NET METERING CONNECTION" },
+    "printedSplit": null,
+    "monthsBilled": null,
+    "notes": ["Payable after due date printed as NOT TO BE PAID."]
+  }
+}

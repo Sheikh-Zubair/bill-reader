@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import sharp from 'sharp';
+import sharp, { type Metadata } from 'sharp';
 import { AppError } from '../common/app-error';
 
 export type PreparedImage = {
@@ -20,7 +20,7 @@ export function sha256(buf: Buffer): string {
 /** Validates the real image format, fixes EXIF rotation and downsizes for the model. */
 export async function prepareImage(input: Buffer): Promise<PreparedImage> {
   if (input.length === 0) throw new AppError('UNREADABLE_IMAGE', 'The file is empty.');
-  let meta: sharp.Metadata;
+  let meta: Metadata;
   try {
     meta = await sharp(input).metadata();
   } catch {

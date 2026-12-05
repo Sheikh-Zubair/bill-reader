@@ -4,24 +4,29 @@ import { waitForPortOpen } from '@nx/node/utils';
 
 /* eslint-disable no-var */
 declare global {
-  var __BACKEND__: ReturnType<typeof spawn> | undefined;
+  var __BACKEND__: ReturnType<typeof spawn>[] | undefined;
 }
 
 export const E2E_PORT = 3333;
+export const E2E_UNCONFIGURED_PORT = 3334;
 
 module.exports = async function () {
   const workspaceRoot = resolve(__dirname, '../../../..');
-  globalThis.__BACKEND__ = spawn(process.execPath, ['dist/apps/backend/main.js'], {
-    cwd: workspaceRoot,
-    env: {
-      ...process.env,
-      AI_MODE: 'fake',
-      PORT: String(E2E_PORT),
-      BATCH_ROOT: '..',
-      MAX_UPLOAD_MB: '10',
-      SESSION_TTL_MIN: '1',
-    },
-    stdio: 'inherit',
-  });
+  const start = (port: number, env: Record<string, string>) =>
+    spawn(process.execPath, ['dist/apps/backend/main.js'], {
+      cwd: workspaceRoot,
+      env: { ...process.env, PORT: String(port), BATCH_ROOT: '..', MAX_UPLOAD_MB: '10', ...env },
+      stdio: ['ignore', 'ignore', 'inherit'],
+    });
+  globalThis.__BACKEND__ = [
+    start(E2E_PORT, { AI_MODE: 'fake' }),
+    // A server without any API key, to check the "not configured" path.
+    start(E2E_UNCONFIGURED_PORT, {
+      AI_MODE: 'real',
+      MODEL_PROVIDER: 'anthropic',
+      ANTHROPIC_API_KEY: '',
+    }),
+  ];
   await waitForPortOpen(E2E_PORT, { host: 'localhost' });
+  await waitForPortOpen(E2E_UNCONFIGURED_PORT, { host: 'localhost' });
 };

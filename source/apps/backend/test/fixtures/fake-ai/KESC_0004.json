@@ -1,0 +1,63 @@
+{
+  "sourceImage": "docs/train/bills/KESC_0004.png",
+  "transcription": {
+    "isElectricityBill": true,
+    "providerPrinted": "K-Electric",
+    "fields": {
+      "tariff": { "raw": "A1-R", "evidence": "Tariff A1-R" },
+      "sanctioned_load_kw": { "raw": "10", "evidence": "Sanc Load 10" },
+      "bill_month": { "raw": "JUN 2026", "evidence": "Bill Month JUN 2026" },
+      "reading_date": { "raw": "25 Jun 2026", "evidence": "Reading Date 25 Jun 2026" },
+      "issue_date": { "raw": "29 Jun 2026", "evidence": "Issue Date 29 Jun 2026" },
+      "due_date": { "raw": "13 Jul 2026", "evidence": "Due Date 13 Jul 2026" },
+      "previous_reading": { "raw": null, "evidence": null },
+      "current_reading": { "raw": null, "evidence": null },
+      "units_consumed": { "raw": "901 Units", "evidence": "Units Consumed 901 Units" },
+      "total_charges": { "raw": "38,098.01", "evidence": "Electricity Charges 38,098.01" },
+      "total_taxes": { "raw": "7,472.24", "evidence": "Govt. Charges 7,472.24" },
+      "current_bill": { "raw": "45,570.25", "evidence": "Amount for this month 45,570.25" },
+      "arrears": { "raw": "-91,877.02", "evidence": "Previous dues -91,877.02" },
+      "payable_within_due_date": { "raw": "0", "evidence": "Payable within due date 0" },
+      "payable_after_due_date": { "raw": "0", "evidence": "Payable after due date 0" }
+    },
+    "charges": [
+      { "label": "Fixed Charges", "raw": "3,375.00", "section": "Electricity Charges", "suggestedType": "fixed" },
+      { "label": "Variable Off-Peak", "raw": "26,257.99", "section": "Electricity Charges", "suggestedType": "energy" },
+      { "label": "Variable Peak", "raw": "6,582.43", "section": "Electricity Charges", "suggestedType": "energy" },
+      { "label": "Uniform Quarterly Adjustment", "raw": "-1,442.74", "section": "Electricity Charges", "suggestedType": "quarterly_adjustment" },
+      { "label": "Uniform Quarterly Adjustment", "raw": "61.10", "section": "Electricity Charges", "suggestedType": "quarterly_adjustment" },
+      { "label": "Fuel Charge Adjustment", "raw": "354.19", "section": "Electricity Charges", "suggestedType": "fpa" },
+      { "label": "Additional Surcharge (PHL)", "raw": "2,910.04", "section": "Electricity Charges", "suggestedType": "surcharge" }
+    ],
+    "taxes": [
+      { "label": "Electricity Duty", "raw": "520.85", "section": "Govt. Charges", "suggestedType": "electricity_duty" },
+      { "label": "Sales Tax", "raw": "6,951.39", "section": "Govt. Charges", "suggestedType": "gst" }
+    ],
+    "meters": [
+      { "kind": "offpeak", "previous": "40711", "current": "41443", "units": "732", "multiplier": "1" },
+      { "kind": "peak", "previous": "8020", "current": "8189", "units": "169", "multiplier": "1" },
+      { "kind": "export", "previous": "60125", "current": "61802", "units": "1677", "multiplier": "1" }
+    ],
+    "history": [
+      { "month": "JUN 25", "units": "943", "billed": null, "paid": null, "paidOn": null },
+      { "month": "JUL 25", "units": "637", "billed": null, "paid": null, "paidOn": null },
+      { "month": "AUG 25", "units": "665", "billed": null, "paid": null, "paidOn": null },
+      { "month": "SEP 25", "units": "555", "billed": null, "paid": null, "paidOn": null },
+      { "month": "OCT 25", "units": "522", "billed": null, "paid": null, "paidOn": null },
+      { "month": "NOV 25", "units": "143", "billed": null, "paid": null, "paidOn": null },
+      { "month": "DEC 25", "units": "121", "billed": null, "paid": null, "paidOn": null },
+      { "month": "JAN 26", "units": "114", "billed": null, "paid": null, "paidOn": null },
+      { "month": "FEB 26", "units": "131", "billed": null, "paid": null, "paidOn": null },
+      { "month": "MAR 26", "units": "187", "billed": null, "paid": null, "paidOn": null },
+      { "month": "APR 26", "units": "298", "billed": null, "paid": null, "paidOn": null },
+      { "month": "MAY 26", "units": "599", "billed": "32,842.35", "paid": "3,531", "paidOn": null },
+      { "month": "JUN 26", "units": "901", "billed": null, "paid": null, "paidOn": null }
+    ],
+    "latePayment": [],
+    "fuelAdjustment": { "raw": "354.19", "referenceMonth": null },
+    "netMetering": { "printedIndicator": "Net Metering Benefit -114,640.13" },
+    "printedSplit": null,
+    "monthsBilled": null,
+    "notes": ["Meter readings are illustrative in this fixture; real values must come from the image."]
+  }
+}
