@@ -49,7 +49,7 @@ function Banner({ children }: { children: React.ReactNode }) {
 }
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  cn('rounded-md px-3 py-1.5 text-sm transition', isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink');
+  cn('whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition', isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink');
 
 export function App() {
   const [dark, setDark] = useTheme();
@@ -59,10 +59,10 @@ export function App() {
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-6">
-          <NavLink to="/" className="flex items-center gap-2 font-serif text-lg tracking-tight">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+          <NavLink to="/" aria-label="Bill Decoder home" className="flex items-center gap-2 font-serif text-lg tracking-tight">
             <LogoMark className="text-accent" />
-            Bill Decoder
+            <span className="hidden sm:inline">Bill Decoder</span>
           </NavLink>
           <nav aria-label="Main" className="flex gap-1">
             <NavLink to="/" end className={navClass}>
@@ -84,7 +84,7 @@ export function App() {
         </div>
       </header>
       <AiBanner />
-      <main id="main" className="mx-auto max-w-7xl px-6 py-8">
+      <main id="main" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <Routes>
           <Route path="/" element={<DecodePage />} />
           <Route path="/batch" element={<BatchPage />} />

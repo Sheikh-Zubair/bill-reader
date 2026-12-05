@@ -1,98 +1,109 @@
-# Source
+# Bill Decoder — Utility Bill Decoder (10P App Challenge 001)
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+Reads K-Electric, LESCO and IESCO electricity bill images, extracts the non-identifying billing details
+(Level 1), answers questions about the bill in plain English (Level 2), and generates `level1.csv` /
+`level2.csv` from the challenge templates. The web app and the CSV generator use the same code.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+## Runtime and dependencies
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+- Node.js **26 LTS** (`engines: >=26`), npm **11**
+- Exact dependency versions are pinned in [`package-lock.json`](package-lock.json) (install with `npm ci`).
+- Nx 24 monorepo: `apps/backend` (NestJS 12), `apps/frontend` (React 19 + Vite 8 + Tailwind 4),
+  `libs/contracts` (zod schemas shared by both), `apps/backend-e2e`, `apps/frontend-e2e` (Playwright).
 
-## Run tasks
+## Setup
 
-To run tasks with Nx use:
-
-```sh
-npx nx <target> <project-name>
+```bash
+cd source
+npm ci
+cp .env.example .env
+# edit .env: MODEL_PROVIDER, EXTRACTION_MODEL, ANSWER_MODEL and the API key for that provider
 ```
 
-For example:
+`.env.example` lists every variable the code reads. Only the key for the chosen provider is needed.
 
-```sh
-npx nx build myproject
+## Start the app
+
+```bash
+cd source
+npx nx run-many -t serve -p backend frontend
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+- App: <http://localhost:4200> (upload a bill, see details, ask questions, generate CSVs on the *Batch results* page)
+- API: <http://localhost:3000/api/health>
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+If the key is missing the app still starts and shows a "not configured" banner; uploads return a clear error.
 
-## Add new projects
+## Generate the CSV files
 
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
+From `source/` (defaults shown; paths are relative to `source/`):
 
-To install a new plugin you can use the `nx add` command. Here's an example of adding the React plugin:
-
-```sh
-npx nx add @nx/react
+```bash
+npx nx run backend:generate -- --bills ../docs/test/bills --templates ../docs/test/csv --out ../output
 ```
 
-Use the plugin's generator to create new projects. For example, to create a new React app or library:
+- Writes `../output/level1.csv` (one JSON per bill) and `../output/level2.csv` (one answer per row),
+  keeping the template's columns, row order, `bill_id`, `question_id` and `question`.
+- Runs are resumable: results are cached in `source/.cache/` (non-identifying facts and answers only,
+  never images). Add `--fresh` to clear the cache and recompute. `--concurrency N` limits parallel AI calls.
+- Exit code `0` = all bills ok, `1` = finished with per-bill failures (cells still filled), `2` = fatal error.
 
-```sh
-# Generate an app
-npx nx g @nx/react:app demo
+The same run is available in the app on the **Batch results** page (folders relative to the repository root).
 
-# Generate a library
-npx nx g @nx/react:lib some-lib
+## Tests
+
+```bash
+npx nx run-many -t lint typecheck test          # unit tests (no API key needed)
+npx nx run-many -t e2e                          # API e2e + browser e2e in fake-AI mode
+npx playwright install chromium                 # once, before the browser e2e tests
+npx nx run backend:eval                         # real models vs hand-checked training references
+npx nx run backend:eval -- --answers            # also checks key answer numbers
 ```
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+`AI_MODE=fake` replays recorded transcriptions of the training bills so the whole app can be tested
+without an API key.
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## AI usage
 
-## Set up CI!
+| Category | Used |
+|---|---|
+| Models in the solution | Configurable via `.env`. Default: Anthropic `claude-sonnet-4-5` (bill reading, vision) and `claude-haiku-4-5` (question answering). OpenAI (`gpt-5`, `gpt-5-mini`) and Google Gemini (`gemini-2.5-pro`, `gemini-2.5-flash`) are supported by changing `MODEL_PROVIDER` and the model names. |
+| APIs / services | The chosen provider's chat API through LangChain (`langchain`, `@langchain/anthropic`, `@langchain/openai`, `@langchain/google-genai`) and LangGraph (`@langchain/langgraph`). No ready-made invoice/receipt extraction service (Azure prebuilt-invoice, Textract AnalyzeExpense, Mindee) is used. |
+| OCR | none |
+| AI coding tools | GitHub Copilot (agent mode, Claude) with Spec Kit (`/speckit-*` commands) and the Ponytail ruleset |
 
-### Step 1
+Prompts used by the solution: [`apps/backend/src/ai/prompts/`](apps/backend/src/ai/prompts/).
+Specification, plan and task list: [`../specs/001-utility-bill-decoder/`](../specs/001-utility-bill-decoder/).
 
-To connect to Nx Cloud, run the following command:
+## Key design decisions
 
-```sh
-npx nx connect
-```
+1. **The model transcribes, code normalises.** The vision model returns each value *as printed* with the
+   label it was read from (evidence). Code converts amounts (`Rs. 19,964/-`, `38209CR` → `-38209`),
+   dates and months. A value without evidence becomes `null`.
+2. **Consistency checks, then a targeted re-read.** Charge lines vs printed subtotal, readings vs units,
+   charges + taxes vs current bill, payable amounts, date order. If a check fails, the model re-reads only
+   the disputed fields. Values are never "fixed" to make sums work; values that still disagree are kept as
+   printed and shown with a **Verify** badge.
+3. **Numbers in answers come from code.** The question-answering agent (LangChain `createAgent` on
+   LangGraph) has 12 deterministic tools (history stats, seasons, trends, forecasts, payment checks, tax share,
+   bill estimate, set-aside, safe arithmetic). A grounding check rejects any number in an answer that is not in
+   the bill facts or a tool result and asks the model to correct it once.
+4. **Privacy.** The schemas have no identifier fields, the prompts forbid them, and a PII filter removes
+   CNIC/reference/account/meter-number patterns from everything that leaves the backend. Uploaded images are
+   kept in memory only for the request.
+5. **One code path.** The CLI, the API and the app share the same extraction and answering services.
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+## Known limitations
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- Accuracy depends on the chosen vision model; run `nx run backend:eval` after changing models or prompts.
+- Training references for summary-style LESCO/IESCO bills mark the charge-line mapping as uncertain; the
+  guide does not show a worked example for those layouts.
+- Net-metered bills with several meter rows leave Level 1 readings `null` unless one row clearly matches the
+  billed units.
+- Bill estimates scale this bill's own rates linearly; tariff slabs and future rate changes are not modelled.
+- Sessions are in memory (2 h TTL); restarting the backend clears them. Single-user tool, no login.
 
-### Step 2
+## Planned next
 
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Processed-bill history and duplicate-bill detection (exact match by the image SHA-256 that is already
+computed, plus a facts fingerprint for re-photos of the same bill).

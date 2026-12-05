@@ -1,76 +1,38 @@
 import { defineConfig, devices } from '@playwright/test';
 import { nxE2EPreset } from '@nx/playwright/preset';
-import { getReadyUrl, workspaceRoot } from '@nx/devkit';
+import { workspaceRoot } from '@nx/devkit';
 
 const isCI = !!process.env['CI'];
-// For CI, you may want to set BASE_URL to the deployed application.
-// getReadyUrl moves the address to the port the dev server task reported.
-const baseURL = process.env['BASE_URL'] || getReadyUrl('http://localhost:4200');
+const API_PORT = 3100;
+const WEB_PORT = 4300;
 
 /**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import 'dotenv/config';
-
-/**
- * See https://playwright.dev/docs/test-configuration.
- *
- * Generated as a .mts file so Node forces ESM regardless of workspace
- * `type`. Playwright routes `.mts` through its ESM loader (dynamic import,
- * bypassing the pirates CJS-compile path), and Nx's native TS strip loads
- * `.mts` directly. Playwright's configLoader auto-discovers
- * `playwright.config.mts` via its extension list
- * (.ts/.js/.mts/.mjs/.cts/.cjs).
+ * Browser journeys against the real backend in fake-AI mode (no API key needed)
+ * and the Vite app proxying /api to it.
  */
 export default defineConfig({
   ...nxE2EPreset(import.meta.dirname, { testDir: './src' }),
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  // Never auto-open the HTML report: it starts a server that blocks CI and agents.
+  reporter: [['list'], ['html', { open: 'never', outputFolder: '../../dist/.playwright/apps/frontend-e2e/playwright-report' }]],
   use: {
-    baseURL,
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+    baseURL: `http://localhost:${WEB_PORT}`,
     trace: 'on-first-retry',
   },
-  webServer: {
-    command: isCI ? 'npx nx run frontend:preview' : 'npx nx run frontend:dev',
-    url: getReadyUrl('http://localhost:4200'),
-    reuseExistingServer: true,
-    cwd: workspaceRoot,
-  },
-  projects: [
+  webServer: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
-
-    // Uncomment for mobile browsers support
-    /* {
-      name: 'Mobile Chrome',
-      use: { ...devices['Pixel 5'] },
+      command: 'node dist/apps/backend/main.js',
+      url: `http://localhost:${API_PORT}/api/health`,
+      cwd: workspaceRoot,
+      reuseExistingServer: !isCI,
+      env: { AI_MODE: 'fake', PORT: String(API_PORT), BATCH_ROOT: '..', CORS_ORIGINS: `http://localhost:${WEB_PORT}` },
     },
     {
-      name: 'Mobile Safari',
-      use: { ...devices['iPhone 12'] },
-    }, */
-
-    // Uncomment for branded browsers
-    /* {
-      name: 'Microsoft Edge',
-      use: { ...devices['Desktop Edge'], channel: 'msedge' },
+      command: `npx vite --config apps/frontend/vite.config.mts --port ${WEB_PORT} --strictPort`,
+      url: `http://localhost:${WEB_PORT}`,
+      cwd: workspaceRoot,
+      reuseExistingServer: !isCI,
+      env: { API_URL: `http://localhost:${API_PORT}` },
     },
-    {
-      name: 'Google Chrome',
-      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    } */
   ],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

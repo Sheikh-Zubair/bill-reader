@@ -186,24 +186,24 @@ V9 through the browser; axe checks pass.
 
 ### Tests for User Story 4 (write first, must fail)
 
-- [ ] T070 [P] [US4] Uploader tests: drag-drop + keyboard file pick, client-side type/size rejection messages, preview shown, upload control disabled while an upload is pending (no double submit) in source/apps/frontend/src/features/decode/uploader.spec.tsx
-- [ ] T071 [P] [US4] Details tests: null → "Not shown on bill", negative credits rendered with "CR"/minus, flagged field shows verify badge with reason, charges/taxes tables with totals in source/apps/frontend/src/features/decode/bill-details.spec.tsx
-- [ ] T072 [P] [US4] Chat tests: suggested chips, submit disabled when empty/over 500 chars, pending indicator, `aria-live` answer region, estimate and `grounded:false` notes, error toast in source/apps/frontend/src/features/decode/chat-panel.spec.tsx
-- [ ] T073 [P] [US4] Batch page tests: form validation, progress list from SSE, download links, BATCH_BUSY message in source/apps/frontend/src/features/batch/batch-page.spec.tsx
-- [ ] T074 [P] [US4] Playwright journeys: upload KESC_0008 → details → two questions; invalid file + AI-not-configured banner; batch run with downloads; keyboard-only flow; axe scan; 390px mobile viewport in source/apps/frontend-e2e/src/decode.spec.ts and source/apps/frontend-e2e/src/batch.spec.ts
+- [X] T070 [P] [US4] Uploader tests: drag-drop + keyboard file pick, client-side type/size rejection messages, preview shown, upload control disabled while an upload is pending (no double submit) in source/apps/frontend/src/features/decode/uploader.spec.tsx
+- [X] T071 [P] [US4] Details tests: null → "Not shown on bill", negative credits rendered with "CR"/minus, flagged field shows verify badge with reason, charges/taxes tables with totals in source/apps/frontend/src/features/decode/bill-details.spec.tsx
+- [X] T072 [P] [US4] Chat tests: suggested chips, submit disabled when empty/over 500 chars, pending indicator, `aria-live` answer region, estimate and `grounded:false` notes, error toast in source/apps/frontend/src/features/decode/chat-panel.spec.tsx
+- [X] T073 [P] [US4] Batch page tests: form validation, progress list from SSE, download links, BATCH_BUSY message in source/apps/frontend/src/features/batch/batch-page.spec.tsx
+- [X] T074 [P] [US4] Playwright journeys: upload KESC_0008 → details → two questions; invalid file + AI-not-configured banner; batch run with downloads; keyboard-only flow; axe scan; 390px mobile viewport in source/apps/frontend-e2e/src/decode.spec.ts and source/apps/frontend-e2e/src/batch.spec.ts
 
 ### Implementation for User Story 4
 
-- [ ] T075 [P] [US4] Uploader (drop zone, file input, client checks mirroring server limits, upload mutation, staged progress copy "Reading bill… Checking numbers…") in source/apps/frontend/src/features/decode/uploader.tsx
-- [ ] T076 [P] [US4] Bill viewer with zoom/pan/fit (pointer + keyboard, object URL revoked on unmount) in source/apps/frontend/src/features/decode/bill-viewer.tsx
-- [ ] T077 [P] [US4] Summary bento cards (payable now/after due, due-date countdown, units, current bill, arrears, tariff/load, provider) in source/apps/frontend/src/features/decode/summary-cards.tsx
-- [ ] T078 [P] [US4] Charges & Taxes tables with typed labels, totals, verify badges in source/apps/frontend/src/features/decode/bill-details.tsx
-- [ ] T079 [P] [US4] History tab: units bar chart (`recharts`, accessible table fallback) + payments table in source/apps/frontend/src/features/decode/history-panel.tsx
-- [ ] T080 [P] [US4] Chat panel (suggested question chips from the 12 types, message list, `aria-live`, estimate/verify notes) in source/apps/frontend/src/features/decode/chat-panel.tsx
-- [ ] T081 [US4] Decode page composing split view (viewer | tabs + chat), mobile stacking, empty state, "new bill" reset (DELETE session) in source/apps/frontend/src/features/decode/decode-page.tsx (depends T075–T080)
-- [ ] T082 [US4] Batch page (folder fields defaulting to `docs/test/bills`, `docs/test/csv`, `output`; fresh toggle; EventSource progress list; download buttons) in source/apps/frontend/src/features/batch/batch-page.tsx
-- [ ] T083 [US4] Error mapping: ErrorCode → friendly message + action (retry, check README, choose PNG/JPEG) used by toasts and inline states in source/apps/frontend/src/lib/error-messages.ts
-- [ ] T084 [US4] Vite dev proxy `/api` → backend and `serve` dependency so `nx run-many -t serve -p backend frontend` works in source/apps/frontend/vite.config.ts
+- [X] T075 [P] [US4] Uploader (drop zone, file input, client checks mirroring server limits, upload mutation, staged progress copy "Reading bill… Checking numbers…") in source/apps/frontend/src/features/decode/uploader.tsx
+- [X] T076 [P] [US4] Bill viewer with zoom/pan/fit (pointer + keyboard, object URL revoked on unmount) in source/apps/frontend/src/features/decode/bill-viewer.tsx
+- [X] T077 [P] [US4] Summary bento cards (payable now/after due, due-date countdown, units, current bill, arrears, tariff/load, provider) in source/apps/frontend/src/features/decode/summary-cards.tsx
+- [X] T078 [P] [US4] Charges & Taxes tables with typed labels, totals, verify badges in source/apps/frontend/src/features/decode/bill-details.tsx
+- [X] T079 [P] [US4] History tab: units bar chart (`recharts`, accessible table fallback) + payments table in source/apps/frontend/src/features/decode/history-panel.tsx
+- [X] T080 [P] [US4] Chat panel (suggested question chips from the 12 types, message list, `aria-live`, estimate/verify notes) in source/apps/frontend/src/features/decode/chat-panel.tsx
+- [X] T081 [US4] Decode page composing split view (viewer | tabs + chat), mobile stacking, empty state, "new bill" reset (DELETE session) in source/apps/frontend/src/features/decode/decode-page.tsx (depends T075–T080)
+- [X] T082 [US4] Batch page (folder fields defaulting to `docs/test/bills`, `docs/test/csv`, `output`; fresh toggle; EventSource progress list; download buttons) in source/apps/frontend/src/features/batch/batch-page.tsx
+- [X] T083 [US4] Error mapping: ErrorCode → friendly message + action (retry, check README, choose PNG/JPEG) used by toasts and inline states in source/apps/frontend/src/lib/error-messages.ts
+- [X] T084 [US4] Vite dev proxy `/api` → backend and `serve` dependency so `nx run-many -t serve -p backend frontend` works in source/apps/frontend/vite.config.ts
 
 **Checkpoint**: Full required app flow works in the browser.
 
@@ -211,8 +211,8 @@ V9 through the browser; axe checks pass.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T085 [P] README: runtime (Node 26, npm 11), exact install/start/generate commands, env vars, AI usage section (models, APIs, services, coding tools incl. GitHub Copilot + Ponytail; "none" where unused; statement that no prebuilt invoice/receipt extraction service is used per FR-032), key design decisions, result-cache note (FR-033), known limitations, future features (history, duplicate detection) in source/README.md
-- [ ] T086 [P] Export prompts + LLM trajectory notes for submission (FR-034) in source/apps/backend/src/ai/prompts/README.md
+- [X] T085 [P] README: runtime (Node 26, npm 11), exact install/start/generate commands, env vars, AI usage section (models, APIs, services, coding tools incl. GitHub Copilot + Ponytail; "none" where unused; statement that no prebuilt invoice/receipt extraction service is used per FR-032), key design decisions, result-cache note (FR-033), known limitations, future features (history, duplicate detection) in source/README.md
+- [X] T086 [P] Export prompts + LLM trajectory notes for submission (FR-034) in source/apps/backend/src/ai/prompts/README.md
 - [ ] T087 Security pass: helmet headers, CORS, throttling, upload limits, path guard, no secrets/PII in logs (grep logs during eval), `npm audit` in source/
 - [ ] T088 Accessibility + visual polish pass (contrast AA in both themes, focus rings, reduced motion, 390px/768px/1440px layouts) across source/apps/frontend/src/
 - [ ] T089 Ponytail-style review of the whole diff (bugs, security, missing tests, slow paths, code to cut); fix findings across source/
