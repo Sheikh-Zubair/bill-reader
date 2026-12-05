@@ -110,7 +110,7 @@ SC-005; `POST /api/bills` with KESC_0008 returns quickstart V1 values (fake AI i
 - [X] T044 [US1] In-memory SessionStore (TTL from `SESSION_TTL_MIN`, cap `SESSION_MAX`, evict oldest) per data-model.md BillSession.id, BillSession.expiresAt, BillSession.facts, BillSession.threadId in source/apps/backend/src/bills/session.store.ts with tests in source/apps/backend/src/bills/session.store.spec.ts
 - [X] T045 [US1] BillsController `POST /api/bills` (multer memory storage, `MAX_UPLOAD_MB`, MIME allow-list, throttle 10/min), `GET /api/bills/:id`, `DELETE /api/bills/:id` per contracts/rest-api.md; image buffer discarded after extraction in source/apps/backend/src/bills/bills.controller.ts and source/apps/backend/src/bills/bills.module.ts
 - [X] T046 [US1] Record fake-AI fixtures (transcriptions for the 5 training bills, incl. one with a deliberate discrepancy) in source/apps/backend/test/fixtures/fake-ai/
-- [ ] T047 [US1] Eval harness `backend:eval` (real models; per-field accuracy, invented values, PII hits vs references, per-bill extraction and per-answer latency vs SC-007; JSON + console report) in source/apps/backend/src/eval/eval.ts and target in source/apps/backend/project.json
+- [X] T047 [US1] Eval harness `backend:eval` (real models; per-field accuracy, invented values, PII hits vs references, per-bill extraction and per-answer latency vs SC-007; JSON + console report) in source/apps/backend/src/eval/eval.ts and target in source/apps/backend/project.json
 - [ ] T048 [US1] Run eval on training bills, iterate prompts/mapping until SC-001/SC-002/SC-005 met; record results and any remaining misses in specs/001-utility-bill-decoder/research.md (R-3 addendum)
 
 **Checkpoint**: US1 delivers trustworthy Level 1 + extended facts via API and eval.
@@ -158,19 +158,19 @@ cache (quickstart "Generate submission CSVs").
 
 ### Tests for User Story 3 (write first, must fail)
 
-- [ ] T060 [P] [US3] CSV io tests: template round-trip preserves columns/order/ids/questions, JSON cell quoting (doubled quotes), commas/newlines in answers, UTF-8, atomic write in source/apps/backend/src/batch/csv-io.spec.ts
-- [ ] T061 [P] [US3] Batch runner tests (fake services): failed bill → emptyLevel1 + "could not be read" answers; missing image → failure rows; extra image ignored; cache hit skips work; `--fresh` bypasses cache; summary counts; exit codes 0/1/2 per contracts/cli.md in source/apps/backend/src/batch/batch.runner.spec.ts
-- [ ] T062 [P] [US3] Path guard tests: paths outside `BATCH_ROOT`, `..` traversal, absolute paths elsewhere, missing folders → `INVALID_PATH` in source/apps/backend/src/batch/path-guard.spec.ts
-- [ ] T063 [P] [US3] API e2e (fake AI): start run → 202; second run → 409; SSE emits progress then completed; CSV download after completion in source/apps/backend-e2e/src/batch-runs.spec.ts
+- [X] T060 [P] [US3] CSV io tests: template round-trip preserves columns/order/ids/questions, JSON cell quoting (doubled quotes), commas/newlines in answers, UTF-8, atomic write in source/apps/backend/src/batch/csv-io.spec.ts
+- [X] T061 [P] [US3] Batch runner tests (fake services): failed bill → emptyLevel1 + "could not be read" answers; missing image → failure rows; extra image ignored; cache hit skips work; `--fresh` bypasses cache; summary counts; exit codes 0/1/2 per contracts/cli.md in source/apps/backend/src/batch/batch.runner.spec.ts
+- [X] T062 [P] [US3] Path guard tests: paths outside `BATCH_ROOT`, `..` traversal, absolute paths elsewhere, missing folders → `INVALID_PATH` in source/apps/backend/src/batch/path-guard.spec.ts
+- [X] T063 [P] [US3] API e2e (fake AI): start run → 202; second run → 409; SSE emits progress then completed; CSV download after completion in source/apps/backend-e2e/src/batch-runs.spec.ts
 
 ### Implementation for User Story 3
 
-- [ ] T064 [P] [US3] CSV io with `csv-parse`/`csv-stringify` + temp-file rename in source/apps/backend/src/batch/csv-io.ts
-- [ ] T065 [P] [US3] Result cache keyed by image SHA-256 (`.cache/extractions/<sha>.json`, `.cache/answers/<sha>-<qid>.json`, non-identifying facts only, no images; `--fresh` clears it; documented in README per FR-033) in source/apps/backend/src/batch/result-cache.ts
-- [ ] T066 [P] [US3] Path guard resolving against `BATCH_ROOT` in source/apps/backend/src/batch/path-guard.ts
-- [ ] T067 [US3] BatchRunner: per data-model.md BatchRun.status and BatchRun.bills status transitions, bounded concurrency, fresh agent thread per question, progress events via RxJS Subject, reuses ExtractionService + BrainService in source/apps/backend/src/batch/batch.runner.ts (depends T064–T066)
-- [ ] T068 [US3] CLI entry using `NestFactory.createApplicationContext` with options from contracts/cli.md and `generate` target in source/apps/backend/src/cli.ts and source/apps/backend/project.json
-- [ ] T069 [US3] BatchController: `POST /api/batch-runs`, `GET /:id`, `GET /:id/events` (SSE, current state on connect), `GET /:id/files/:name` (allow-list names) single-run lock per contracts/rest-api.md in source/apps/backend/src/batch/batch.controller.ts and source/apps/backend/src/batch/batch.module.ts
+- [X] T064 [P] [US3] CSV io with `csv-parse`/`csv-stringify` + temp-file rename in source/apps/backend/src/batch/csv-io.ts
+- [X] T065 [P] [US3] Result cache keyed by image SHA-256 (`.cache/extractions/<sha>.json`, `.cache/answers/<sha>-<qid>.json`, non-identifying facts only, no images; `--fresh` clears it; documented in README per FR-033) in source/apps/backend/src/batch/result-cache.ts
+- [X] T066 [P] [US3] Path guard resolving against `BATCH_ROOT` in source/apps/backend/src/batch/path-guard.ts
+- [X] T067 [US3] BatchRunner: per data-model.md BatchRun.status and BatchRun.bills status transitions, bounded concurrency, fresh agent thread per question, progress events via RxJS Subject, reuses ExtractionService + BrainService in source/apps/backend/src/batch/batch.runner.ts (depends T064–T066)
+- [X] T068 [US3] CLI entry using `NestFactory.createApplicationContext` with options from contracts/cli.md and `generate` target in source/apps/backend/src/cli.ts and source/apps/backend/project.json
+- [X] T069 [US3] BatchController: `POST /api/batch-runs`, `GET /:id`, `GET /:id/events` (SSE, current state on connect), `GET /:id/files/:name` (allow-list names) single-run lock per contracts/rest-api.md in source/apps/backend/src/batch/batch.controller.ts and source/apps/backend/src/batch/batch.module.ts
 
 **Checkpoint**: Submission CSVs can be generated from CLI and API.
 

@@ -39,4 +39,11 @@ async function bootstrap() {
   Logger.log(`API on http://localhost:${config.port}/api (${ai})`, 'Bootstrap');
 }
 
-bootstrap();
+const [command] = process.argv.slice(2);
+if (command === 'generate' || command === 'eval') {
+  import('./cli').then(async ({ runCli }) => {
+    process.exitCode = await runCli(command, process.argv.slice(3));
+  });
+} else {
+  bootstrap();
+}

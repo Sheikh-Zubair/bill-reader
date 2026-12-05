@@ -4,6 +4,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppConfigModule } from '../config/config.module';
 import { AiModule } from '../ai/ai.module';
 import { BillsModule } from '../bills/bills.module';
+import { BatchModule } from '../batch/batch.module';
 import { HealthController } from '../health/health.controller';
 
 @Module({
@@ -11,6 +12,7 @@ import { HealthController } from '../health/health.controller';
     AppConfigModule,
     AiModule,
     BillsModule,
+    BatchModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
   controllers: [HealthController],

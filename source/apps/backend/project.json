@@ -63,6 +63,14 @@
     "typecheck": {
       "cache": true,
       "command": "tsc --noEmit -p apps/backend/tsconfig.app.json && tsc --noEmit -p apps/backend/tsconfig.spec.json"
+    },
+    "generate": {
+      "dependsOn": ["build"],
+      "command": "node dist/apps/backend/main.js generate"
+    },
+    "eval": {
+      "dependsOn": ["build"],
+      "command": "node dist/apps/backend/main.js eval"
     }
   }
 }
