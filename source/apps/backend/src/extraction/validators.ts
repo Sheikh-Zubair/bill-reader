@@ -1,25 +1,48 @@
-import type { BillFacts, CheckId, Level1, ValidationCheck, ValidationReport } from '@bill-reader/contracts';
+import type {
+  BillFacts,
+  CheckId,
+  Level1,
+  ValidationCheck,
+  ValidationReport,
+} from '@bill-reader/contracts';
 
 type Facts = Omit<BillFacts, 'validation'>;
 
-const near = (a: number, b: number) => Math.abs(a - b) <= Math.max(1, Math.abs(b) * 0.005);
-const sum = (xs: { amount: number }[]) => Math.round(xs.reduce((s, x) => s + x.amount, 0) * 100) / 100;
-const monthNo = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7));
+const near = (a: number, b: number) =>
+  Math.abs(a - b) <= Math.max(1, Math.abs(b) * 0.005);
+const sum = (xs: { amount: number }[]) =>
+  Math.round(xs.reduce((s, x) => s + x.amount, 0) * 100) / 100;
+const monthNo = (iso: string) =>
+  Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7));
 
 /** Level 1 fields to re-read when a check fails. `lines` = re-read the charge/tax lists too. */
-export const CHECK_FIELDS: Record<CheckId, { fields: (keyof Level1)[]; lines?: boolean }> = {
-  readings_units: { fields: ['previous_reading', 'current_reading', 'units_consumed'] },
+export const CHECK_FIELDS: Record<
+  CheckId,
+  { fields: (keyof Level1)[]; lines?: boolean }
+> = {
+  readings_units: {
+    fields: ['previous_reading', 'current_reading', 'units_consumed'],
+  },
   charges_total: { fields: ['total_charges'], lines: true },
   taxes_total: { fields: ['total_taxes'], lines: true },
   current_bill: { fields: ['total_charges', 'total_taxes', 'current_bill'] },
-  payable_within: { fields: ['current_bill', 'arrears', 'payable_within_due_date'] },
-  late_ge_within: { fields: ['payable_within_due_date', 'payable_after_due_date'] },
+  payable_within: {
+    fields: ['current_bill', 'arrears', 'payable_within_due_date'],
+  },
+  late_ge_within: {
+    fields: ['payable_within_due_date', 'payable_after_due_date'],
+  },
   date_order: { fields: ['reading_date', 'issue_date', 'due_date'] },
   month_vs_reading: { fields: ['bill_month', 'reading_date'] },
   history_current: { fields: ['units_consumed'] },
 };
 
-function check(id: CheckId, applicable: boolean, ok: boolean, detail: string): ValidationCheck {
+function check(
+  id: CheckId,
+  applicable: boolean,
+  ok: boolean,
+  detail: string,
+): ValidationCheck {
   return {
     id,
     status: !applicable ? 'skipped' : ok ? 'pass' : 'fail',
@@ -33,11 +56,18 @@ export function validateFacts(f: Facts): ValidationCheck[] {
   const l = f.level1;
   const checks: ValidationCheck[] = [];
 
-  const multiMeter = f.meters.filter((m) => m.previous !== null).length > 1 || f.netMetering.isNetMetered === true;
+  const multiMeter =
+    f.meters.filter((m) => m.previous !== null).length > 1 ||
+    f.netMetering.isNetMetered === true;
   const mf = f.meters.length === 1 ? f.meters[0].multiplier : 1;
   const readingsOk =
-    l.previous_reading !== null && l.current_reading !== null && l.units_consumed !== null && !multiMeter;
-  const readingUnits = readingsOk ? (l.current_reading! - l.previous_reading!) * mf : 0;
+    l.previous_reading !== null &&
+    l.current_reading !== null &&
+    l.units_consumed !== null &&
+    !multiMeter;
+  const readingUnits = readingsOk
+    ? (l.current_reading! - l.previous_reading!) * mf
+    : 0;
   checks.push(
     check(
       'readings_units',
@@ -67,7 +97,10 @@ export function validateFacts(f: Facts): ValidationCheck[] {
     ),
   );
 
-  const billOk = l.total_charges !== null && l.total_taxes !== null && l.current_bill !== null;
+  const billOk =
+    l.total_charges !== null &&
+    l.total_taxes !== null &&
+    l.current_bill !== null;
   const billSum = billOk ? l.total_charges! + l.total_taxes! : 0;
   checks.push(
     check(
@@ -85,13 +118,17 @@ export function validateFacts(f: Facts): ValidationCheck[] {
     check(
       'payable_within',
       payOk,
-      payOk && (near(base, l.payable_within_due_date!) || near(base + fpa, l.payable_within_due_date!)),
+      payOk &&
+        (near(base, l.payable_within_due_date!) ||
+          near(base + fpa, l.payable_within_due_date!)),
       `current bill + arrears = ${base.toFixed(2)}, printed payable ${l.payable_within_due_date}`,
     ),
   );
 
   const lateOk =
-    l.payable_within_due_date !== null && l.payable_after_due_date !== null && l.payable_within_due_date > 0;
+    l.payable_within_due_date !== null &&
+    l.payable_after_due_date !== null &&
+    l.payable_within_due_date > 0;
   checks.push(
     check(
       'late_ge_within',
@@ -101,7 +138,9 @@ export function validateFacts(f: Facts): ValidationCheck[] {
     ),
   );
 
-  const dates = [l.reading_date, l.issue_date, l.due_date].filter((d): d is string => d !== null);
+  const dates = [l.reading_date, l.issue_date, l.due_date].filter(
+    (d): d is string => d !== null,
+  );
   checks.push(
     check(
       'date_order',
@@ -116,13 +155,17 @@ export function validateFacts(f: Facts): ValidationCheck[] {
     check(
       'month_vs_reading',
       monthOk,
-      monthOk && Math.abs(monthNo(l.bill_month!) - monthNo(l.reading_date!)) <= 1,
+      monthOk &&
+        Math.abs(monthNo(l.bill_month!) - monthNo(l.reading_date!)) <= 1,
       `bill month ${l.bill_month}, reading date ${l.reading_date}`,
     ),
   );
 
-  const current = l.bill_month ? f.history.find((h) => h.month === l.bill_month) : undefined;
-  const histOk = current?.units != null && l.units_consumed !== null && !multiMeter;
+  const current = l.bill_month
+    ? f.history.find((h) => h.month === l.bill_month)
+    : undefined;
+  const histOk =
+    current?.units != null && l.units_consumed !== null && !multiMeter;
   checks.push(
     check(
       'history_current',
@@ -135,8 +178,12 @@ export function validateFacts(f: Facts): ValidationCheck[] {
   return checks;
 }
 
-export function buildReport(checks: ValidationCheck[], rereadPerformed: boolean): ValidationReport {
+export function buildReport(
+  checks: ValidationCheck[],
+  rereadPerformed: boolean,
+): ValidationReport {
   const flagged = new Set<string>();
-  for (const c of checks) if (c.status === 'fail') c.fields.forEach((f) => flagged.add(f));
+  for (const c of checks)
+    if (c.status === 'fail') c.fields.forEach((f) => flagged.add(f));
   return { checks, flaggedFields: [...flagged], rereadPerformed };
 }

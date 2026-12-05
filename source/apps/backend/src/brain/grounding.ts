@@ -1,8 +1,12 @@
-const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+const MONTH =
+  '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
 const DATE_PATTERNS = [
   /\b\d{4}-\d{2}(?:-\d{2})?\b/g,
   /\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b/g,
-  new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH}\\s*,?\\s*(?:\\d{4}|\\d{2})?\\b`, 'gi'),
+  new RegExp(
+    `\\b\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH}\\s*,?\\s*(?:\\d{4}|\\d{2})?\\b`,
+    'gi',
+  ),
   new RegExp(`\\b${MONTH}\\s+\\d{1,2}(?:st|nd|rd|th)?,\\s*\\d{4}\\b`, 'gi'),
   new RegExp(`\\b${MONTH}[\\s'-]*(?:\\d{4}|\\d{2})\\b`, 'gi'),
   /\b(?:19|20)\d{2}\b/g,
@@ -18,16 +22,22 @@ export function numbersIn(text: string): NumberToken[] {
   for (const p of DATE_PATTERNS) s = s.replace(p, ' ');
   return [...s.matchAll(NUMBER)].map((m) => {
     const raw = m[0].replace(/,/g, '');
-    return { text: m[0], value: Number(raw), decimals: raw.split('.')[1]?.length ?? 0 };
+    return {
+      text: m[0],
+      value: Number(raw),
+      decimals: raw.split('.')[1]?.length ?? 0,
+    };
   });
 }
 
 /** Every finite number found anywhere in a JSON-like value or text. */
 export function collectNumbers(input: unknown, into: number[] = []): number[] {
   if (typeof input === 'number' && Number.isFinite(input)) into.push(input);
-  else if (typeof input === 'string') numbersIn(input).forEach((t) => into.push(t.value));
+  else if (typeof input === 'string')
+    numbersIn(input).forEach((t) => into.push(t.value));
   else if (Array.isArray(input)) input.forEach((x) => collectNumbers(x, into));
-  else if (input && typeof input === 'object') Object.values(input).forEach((x) => collectNumbers(x, into));
+  else if (input && typeof input === 'object')
+    Object.values(input).forEach((x) => collectNumbers(x, into));
   return into;
 }
 
@@ -35,7 +45,9 @@ export function collectNumbers(input: unknown, into: number[] = []): number[] {
 export function ungroundedNumbers(answer: string, pool: number[]): string[] {
   const values = pool.map(Math.abs);
   return numbersIn(answer)
-    .filter((t) => !(Number.isInteger(t.value) && Math.abs(t.value) <= SMALL_INT_MAX))
+    .filter(
+      (t) => !(Number.isInteger(t.value) && Math.abs(t.value) <= SMALL_INT_MAX),
+    )
     .filter((t) => {
       const v = Math.abs(t.value);
       // Allow the shown precision: "16.6" matches 16.61, "3,430" matches 3430.24.

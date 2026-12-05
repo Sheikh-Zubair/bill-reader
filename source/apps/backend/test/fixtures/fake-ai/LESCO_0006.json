@@ -5,58 +5,225 @@
     "isElectricityBill": true,
     "providerPrinted": "LAHORE ELECTRIC SUPPLY COMPANY",
     "fields": {
-      "tariff": { "raw": "A-2a(04)", "evidence": "TARIFF A-2a(04)" },
-      "sanctioned_load_kw": { "raw": "1", "evidence": "SAN LOAD 1" },
-      "bill_month": { "raw": "AUG 2026", "evidence": "BILL MONTH AUG 2026" },
-      "reading_date": { "raw": "26 AUG 26", "evidence": "READING DATE 26 AUG 26" },
-      "issue_date": { "raw": "29 AUG 26", "evidence": "ISSUE DATE 29 AUG 26" },
-      "due_date": { "raw": "09 SEP 26", "evidence": "DUE DATE 09 SEP 26" },
-      "previous_reading": { "raw": "22238", "evidence": "PREVIOUS READING 22238" },
-      "current_reading": { "raw": "22303", "evidence": "PRESENT READING 22303" },
-      "units_consumed": { "raw": "56", "evidence": "UNITS 56" },
-      "total_charges": { "raw": "3,777.49", "evidence": "Net Electricity Charges 3,777.49" },
-      "total_taxes": { "raw": "1,723.51", "evidence": "Taxes 1,723.51" },
-      "current_bill": { "raw": "5501", "evidence": "Current Bill 5501" },
-      "arrears": { "raw": null, "evidence": null },
-      "payable_within_due_date": { "raw": "44912", "evidence": "PAYABLE WITHIN DUE DATE 44912" },
-      "payable_after_due_date": { "raw": "45263", "evidence": "After 14/09/26 45263" }
+      "tariff": {
+        "raw": "A-2a(04)",
+        "evidence": "TARIFF A-2a(04)"
+      },
+      "sanctioned_load_kw": {
+        "raw": "1",
+        "evidence": "SAN LOAD 1"
+      },
+      "bill_month": {
+        "raw": "AUG 2026",
+        "evidence": "BILL MONTH AUG 2026"
+      },
+      "reading_date": {
+        "raw": "26 AUG 26",
+        "evidence": "READING DATE 26 AUG 26"
+      },
+      "issue_date": {
+        "raw": "29 AUG 26",
+        "evidence": "ISSUE DATE 29 AUG 26"
+      },
+      "due_date": {
+        "raw": "09 SEP 26",
+        "evidence": "DUE DATE 09 SEP 26"
+      },
+      "previous_reading": {
+        "raw": "22238",
+        "evidence": "PREVIOUS READING 22238"
+      },
+      "current_reading": {
+        "raw": "22303",
+        "evidence": "PRESENT READING 22303"
+      },
+      "units_consumed": {
+        "raw": "56",
+        "evidence": "UNITS 56"
+      },
+      "total_charges": {
+        "raw": "3,777.49",
+        "evidence": "Net Electricity Charges 3,777.49"
+      },
+      "total_taxes": {
+        "raw": "1,723.51",
+        "evidence": "Taxes 1,723.51"
+      },
+      "current_bill": {
+        "raw": "5501",
+        "evidence": "Current Bill 5501"
+      },
+      "arrears": {
+        "raw": null,
+        "evidence": null
+      },
+      "payable_within_due_date": {
+        "raw": "44912",
+        "evidence": "PAYABLE WITHIN DUE DATE 44912"
+      },
+      "payable_after_due_date": {
+        "raw": "45263",
+        "evidence": "After 14/09/26 45263"
+      }
     },
     "charges": [
-      { "label": "Total Electricity Charges", "raw": "3,777.49", "section": "Bill Charges Breakdown", "suggestedType": "energy" }
+      {
+        "label": "Total Electricity Charges",
+        "raw": "3,777.49",
+        "section": "Bill Charges Breakdown",
+        "suggestedType": "energy"
+      }
     ],
     "taxes": [],
-    "meters": [{ "kind": "single", "previous": "22238", "current": "22303", "units": "56", "multiplier": "1" }],
+    "meters": [
+      {
+        "kind": "single",
+        "previous": "22238",
+        "current": "22303",
+        "units": "56",
+        "multiplier": "1"
+      }
+    ],
     "history": [
-      { "month": "AUG 25", "units": "440", "billed": "52,906", "paid": "52,906", "paidOn": null },
-      { "month": "SEP 25", "units": "407", "billed": "23,954", "paid": "25,632", "paidOn": null },
-      { "month": "OCT 25", "units": "243", "billed": "15,558", "paid": null, "paidOn": null },
-      { "month": "NOV 25", "units": "166", "billed": "27,502", "paid": "27,502", "paidOn": null },
-      { "month": "DEC 25", "units": "206", "billed": "13,486", "paid": null, "paidOn": null },
-      { "month": "JAN 26", "units": "124", "billed": "23,089", "paid": "23,089", "paidOn": null },
-      { "month": "FEB 26", "units": "187", "billed": "12,775", "paid": null, "paidOn": null },
-      { "month": "MAR 26", "units": "257", "billed": "31,115", "paid": "31,692", "paidOn": null },
-      { "month": "APR 26", "units": "264", "billed": "17,999", "paid": null, "paidOn": null },
-      { "month": "MAY 26", "units": "434", "billed": "47,317", "paid": "48,257", "paidOn": null },
-      { "month": "JUN 26", "units": "350", "billed": "22,523", "paid": null, "paidOn": null },
-      { "month": "JUL 26", "units": "225", "billed": "38,441", "paid": null, "paidOn": null }
+      {
+        "month": "AUG 25",
+        "units": "440",
+        "billed": "52,906",
+        "paid": "52,906",
+        "paidOn": null
+      },
+      {
+        "month": "SEP 25",
+        "units": "407",
+        "billed": "23,954",
+        "paid": "25,632",
+        "paidOn": null
+      },
+      {
+        "month": "OCT 25",
+        "units": "243",
+        "billed": "15,558",
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "NOV 25",
+        "units": "166",
+        "billed": "27,502",
+        "paid": "27,502",
+        "paidOn": null
+      },
+      {
+        "month": "DEC 25",
+        "units": "206",
+        "billed": "13,486",
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "JAN 26",
+        "units": "124",
+        "billed": "23,089",
+        "paid": "23,089",
+        "paidOn": null
+      },
+      {
+        "month": "FEB 26",
+        "units": "187",
+        "billed": "12,775",
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "MAR 26",
+        "units": "257",
+        "billed": "31,115",
+        "paid": "31,692",
+        "paidOn": null
+      },
+      {
+        "month": "APR 26",
+        "units": "264",
+        "billed": "17,999",
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "MAY 26",
+        "units": "434",
+        "billed": "47,317",
+        "paid": "48,257",
+        "paidOn": null
+      },
+      {
+        "month": "JUN 26",
+        "units": "350",
+        "billed": "22,523",
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "JUL 26",
+        "units": "225",
+        "billed": "38,441",
+        "paid": null,
+        "paidOn": null
+      }
     ],
     "latePayment": [
-      { "label": "L.P Surcharge upto 14/09/26", "raw": "176", "untilDate": "14/09/26", "isSurchargeOnly": true },
-      { "label": "L.P Surcharge after 14/09/26", "raw": "351", "untilDate": null, "isSurchargeOnly": true },
-      { "label": "Payable upto 14/09/26", "raw": "45088", "untilDate": "14/09/26", "isSurchargeOnly": false },
-      { "label": "Payable after 14/09/26", "raw": "45263", "untilDate": null, "isSurchargeOnly": false }
+      {
+        "label": "L.P Surcharge upto 14/09/26",
+        "raw": "176",
+        "untilDate": "14/09/26",
+        "isSurchargeOnly": true
+      },
+      {
+        "label": "L.P Surcharge after 14/09/26",
+        "raw": "351",
+        "untilDate": null,
+        "isSurchargeOnly": true
+      },
+      {
+        "label": "Payable upto 14/09/26",
+        "raw": "45088",
+        "untilDate": "14/09/26",
+        "isSurchargeOnly": false
+      },
+      {
+        "label": "Payable after 14/09/26",
+        "raw": "45263",
+        "untilDate": null,
+        "isSurchargeOnly": false
+      }
     ],
-    "fuelAdjustment": { "raw": null, "referenceMonth": null },
-    "netMetering": { "printedIndicator": null },
+    "fuelAdjustment": {
+      "raw": null,
+      "referenceMonth": null
+    },
+    "netMetering": {
+      "printedIndicator": null
+    },
     "printedSplit": null,
     "monthsBilled": null,
     "notes": ["Arrears printed as '39411 / 2' - unclear, left null."]
   },
   "reread": {
     "fields": [
-      { "field": "previous_reading", "raw": "22238", "evidence": "PREVIOUS READING 22238" },
-      { "field": "current_reading", "raw": "22303", "evidence": "PRESENT READING 22303" },
-      { "field": "units_consumed", "raw": "65", "evidence": "UNITS 65" }
+      {
+        "field": "previous_reading",
+        "raw": "22238",
+        "evidence": "PREVIOUS READING 22238"
+      },
+      {
+        "field": "current_reading",
+        "raw": "22303",
+        "evidence": "PRESENT READING 22303"
+      },
+      {
+        "field": "units_consumed",
+        "raw": "65",
+        "evidence": "UNITS 65"
+      }
     ],
     "charges": null,
     "taxes": null

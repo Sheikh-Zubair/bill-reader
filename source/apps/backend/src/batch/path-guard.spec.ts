@@ -15,12 +15,18 @@ describe('resolveWithin', () => {
   });
 
   it.each(['../', '../../etc', 'docs/../../x', outside])('rejects %s', (p) => {
-    expect(() => resolveWithin(root, p)).toThrow(expect.objectContaining({ code: 'INVALID_PATH' }));
+    expect(() => resolveWithin(root, p)).toThrow(
+      expect.objectContaining({ code: 'INVALID_PATH' }),
+    );
   });
 
   it('rejects missing folders and files', () => {
-    expect(() => resolveWithin(root, 'nope')).toThrow(expect.objectContaining({ code: 'INVALID_PATH' }));
-    expect(() => resolveWithin(root, 'file.txt')).toThrow(expect.objectContaining({ code: 'INVALID_PATH' }));
+    expect(() => resolveWithin(root, 'nope')).toThrow(
+      expect.objectContaining({ code: 'INVALID_PATH' }),
+    );
+    expect(() => resolveWithin(root, 'file.txt')).toThrow(
+      expect.objectContaining({ code: 'INVALID_PATH' }),
+    );
   });
 
   it('rejects symlinks that escape the root', () => {
@@ -29,6 +35,8 @@ describe('resolveWithin', () => {
     } catch {
       return; // symlinks not permitted on this machine
     }
-    expect(() => resolveWithin(root, 'link')).toThrow(expect.objectContaining({ code: 'INVALID_PATH' }));
+    expect(() => resolveWithin(root, 'link')).toThrow(
+      expect.objectContaining({ code: 'INVALID_PATH' }),
+    );
   });
 });

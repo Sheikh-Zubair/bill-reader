@@ -28,24 +28,39 @@ export class ErrorFilter implements ExceptionFilter {
     const { status, body } = toEnvelope(exception);
     if (status >= 500) {
       // Name + code only; messages from libraries may contain request data.
-      this.logger.error(`${body.error.code} (${(exception as Error)?.name ?? 'unknown'})`);
+      this.logger.error(
+        `${body.error.code} (${(exception as Error)?.name ?? 'unknown'})`,
+      );
     }
     if (res.headersSent) return;
     res.status(status).json(body);
   }
 }
 
-export function toEnvelope(exception: unknown): { status: number; body: ErrorEnvelope } {
+export function toEnvelope(exception: unknown): {
+  status: number;
+  body: ErrorEnvelope;
+} {
   if (exception instanceof AppError) {
-    return { status: exception.status, body: { error: { code: exception.code, message: exception.message } } };
+    return {
+      status: exception.status,
+      body: { error: { code: exception.code, message: exception.message } },
+    };
   }
   if (exception instanceof HttpException) {
     const status = exception.getStatus();
-    const code = HTTP_TO_CODE[status] ?? (status >= 500 ? 'INTERNAL' : 'VALIDATION_FAILED');
-    return { status, body: { error: { code, message: AppError.defaultMessage(code) } } };
+    const code =
+      HTTP_TO_CODE[status] ??
+      (status >= 500 ? 'INTERNAL' : 'VALIDATION_FAILED');
+    return {
+      status,
+      body: { error: { code, message: AppError.defaultMessage(code) } },
+    };
   }
   return {
     status: HttpStatus.INTERNAL_SERVER_ERROR,
-    body: { error: { code: 'INTERNAL', message: AppError.defaultMessage('INTERNAL') } },
+    body: {
+      error: { code: 'INTERNAL', message: AppError.defaultMessage('INTERNAL') },
+    },
   };
 }

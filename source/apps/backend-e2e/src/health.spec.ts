@@ -6,7 +6,11 @@ describe('GET /api/health', () => {
     const res = await fetch(`${API}/health`);
     expect(res.status).toBe(200);
     const body = healthSchema.parse(await res.json());
-    expect(body).toMatchObject({ status: 'ok', aiConfigured: true, provider: 'fake' });
+    expect(body).toMatchObject({
+      status: 'ok',
+      aiConfigured: true,
+      provider: 'fake',
+    });
   });
 
   it('sets security headers and hides the framework', async () => {
@@ -18,6 +22,8 @@ describe('GET /api/health', () => {
   it('returns the error envelope for unknown routes', async () => {
     const res = await fetch(`${API}/nope`);
     expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({ error: { code: 'NOT_FOUND', message: 'Not found.' } });
+    expect(await res.json()).toEqual({
+      error: { code: 'NOT_FOUND', message: 'Not found.' },
+    });
   });
 });

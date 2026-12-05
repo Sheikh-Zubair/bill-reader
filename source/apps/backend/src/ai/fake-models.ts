@@ -1,15 +1,27 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
-import { AIMessage, ToolMessage, type BaseMessage } from '@langchain/core/messages';
+import {
+  AIMessage,
+  ToolMessage,
+  type BaseMessage,
+} from '@langchain/core/messages';
 import type { ChatResult } from '@langchain/core/outputs';
 import type { Provider } from '@bill-reader/contracts';
 import type { PreparedImage } from '../extraction/image-prep';
 import { sha256 } from '../extraction/image-prep';
-import { transcriptionSchema, type Reread, type Transcription } from '../extraction/transcription.schema';
+import {
+  transcriptionSchema,
+  type Reread,
+  type Transcription,
+} from '../extraction/transcription.schema';
 import type { RereadRequest, VisionReader } from './vision-reader';
 
-type Fixture = { sourceImage: string; transcription: Transcription; reread?: Reread };
+type Fixture = {
+  sourceImage: string;
+  transcription: Transcription;
+  reread?: Reread;
+};
 
 export const FAKE_FIXTURES_DIR = 'apps/backend/test/fixtures/fake-ai';
 
@@ -19,8 +31,12 @@ export class FakeVisionReader implements VisionReader {
 
   constructor(batchRoot: string, fixturesDir = resolve(FAKE_FIXTURES_DIR)) {
     if (!existsSync(fixturesDir)) return;
-    for (const file of readdirSync(fixturesDir).filter((f) => f.endsWith('.json'))) {
-      const fixture = JSON.parse(readFileSync(join(fixturesDir, file), 'utf8')) as Fixture;
+    for (const file of readdirSync(fixturesDir).filter((f) =>
+      f.endsWith('.json'),
+    )) {
+      const fixture = JSON.parse(
+        readFileSync(join(fixturesDir, file), 'utf8'),
+      ) as Fixture;
       const imagePath = resolve(batchRoot, fixture.sourceImage);
       if (!existsSync(imagePath)) continue;
       fixture.transcription = transcriptionSchema.parse(fixture.transcription);
@@ -28,12 +44,21 @@ export class FakeVisionReader implements VisionReader {
     }
   }
 
-  async transcribe(image: PreparedImage, _hint: Provider | null): Promise<Transcription> {
+  async transcribe(
+    image: PreparedImage,
+    _hint: Provider | null,
+  ): Promise<Transcription> {
     return this.byHash.get(image.sha256)?.transcription ?? NOT_A_BILL;
   }
 
   async reread(image: PreparedImage, _request: RereadRequest): Promise<Reread> {
-    return this.byHash.get(image.sha256)?.reread ?? { fields: [], charges: null, taxes: null };
+    return (
+      this.byHash.get(image.sha256)?.reread ?? {
+        fields: [],
+        charges: null,
+        taxes: null,
+      }
+    );
   }
 }
 
@@ -58,7 +83,14 @@ export class ScriptedAnswerModel extends BaseChatModel {
         ? new AIMessage(answerFromSummary(String(last.content)))
         : new AIMessage({
             content: '',
-            tool_calls: [{ id: 'call_1', name: 'get_bill_section', args: { section: 'summary' }, type: 'tool_call' }],
+            tool_calls: [
+              {
+                id: 'call_1',
+                name: 'get_bill_section',
+                args: { section: 'summary' },
+                type: 'tool_call',
+              },
+            ],
           });
     return { generations: [{ text: String(message.content), message }] };
   }

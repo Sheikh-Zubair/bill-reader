@@ -16,7 +16,11 @@ export function readCsv(path: string): CsvTable {
 }
 
 export function toCsv(table: CsvTable): string {
-  return stringify(table.rows, { header: true, columns: table.columns, record_delimiter: 'unix' });
+  return stringify(table.rows, {
+    header: true,
+    columns: table.columns,
+    record_delimiter: 'unix',
+  });
 }
 
 /** Writes via a temp file + rename so an interrupted run never leaves a half-written CSV. */

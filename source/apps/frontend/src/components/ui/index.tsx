@@ -1,4 +1,9 @@
-import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
+import {
+  forwardRef,
+  type ButtonHTMLAttributes,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { Tabs as RTabs, Tooltip as RTooltip } from 'radix-ui';
 
 export function cn(...classes: (string | false | null | undefined)[]): string {
@@ -10,29 +15,37 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: 'sm' | 'md';
 };
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', className, type = 'button', ...props },
-  ref,
-) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  function Button(
+    { variant = 'primary', size = 'md', className, type = 'button', ...props },
+    ref,
+  ) {
+    return (
+      <button
+        ref={ref}
+        type={type}
+        className={cn(
+          'inline-flex items-center justify-center gap-2 rounded-md font-medium transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50',
+          size === 'sm' ? 'h-8 px-3 text-sm' : 'h-10 px-4 text-sm',
+          variant === 'primary' && 'bg-ink text-canvas hover:opacity-90',
+          variant === 'outline' &&
+            'border border-line bg-surface hover:bg-sunken',
+          variant === 'ghost' && 'text-muted hover:bg-sunken hover:text-ink',
+          className,
+        )}
+        {...props}
+      />
+    );
+  },
+);
+
+export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <button
-      ref={ref}
-      type={type}
-      className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-md font-medium transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50',
-        size === 'sm' ? 'h-8 px-3 text-sm' : 'h-10 px-4 text-sm',
-        variant === 'primary' && 'bg-ink text-canvas hover:opacity-90',
-        variant === 'outline' && 'border border-line bg-surface hover:bg-sunken',
-        variant === 'ghost' && 'text-muted hover:bg-sunken hover:text-ink',
-        className,
-      )}
+    <div
+      className={cn('rounded-xl border border-line bg-surface', className)}
       {...props}
     />
   );
-});
-
-export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-xl border border-line bg-surface', className)} {...props} />;
 }
 
 const BADGE_TONES = {
@@ -61,10 +74,21 @@ export function Badge({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn('animate-pulse rounded-md bg-sunken', className)} />;
+  return (
+    <div
+      aria-hidden
+      className={cn('animate-pulse rounded-md bg-sunken', className)}
+    />
+  );
 }
 
-export function Tip({ content, children }: { content: ReactNode; children: ReactNode }) {
+export function Tip({
+  content,
+  children,
+}: {
+  content: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <RTooltip.Provider delayDuration={150}>
       <RTooltip.Root>
@@ -85,7 +109,12 @@ export function Tip({ content, children }: { content: ReactNode; children: React
 export const Tabs = RTabs.Root;
 
 export function TabsList({ className, ...props }: RTabs.TabsListProps) {
-  return <RTabs.List className={cn('flex gap-1 border-b border-line', className)} {...props} />;
+  return (
+    <RTabs.List
+      className={cn('flex gap-1 border-b border-line', className)}
+      {...props}
+    />
+  );
 }
 
 export function TabsTrigger({ className, ...props }: RTabs.TabsTriggerProps) {

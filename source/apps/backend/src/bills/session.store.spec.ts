@@ -24,7 +24,9 @@ describe('SessionStore', () => {
     const s = store();
     s.save('a', facts);
     clock = 1000;
-    expect(() => s.get('a')).toThrow(expect.objectContaining({ code: 'SESSION_NOT_FOUND' }));
+    expect(() => s.get('a')).toThrow(
+      expect.objectContaining({ code: 'SESSION_NOT_FOUND' }),
+    );
   });
 
   it('evicts the oldest session at the cap', () => {

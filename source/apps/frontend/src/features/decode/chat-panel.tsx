@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { QUESTION_MAX_LENGTH, type Answer } from '@bill-reader/contracts';
@@ -16,24 +22,40 @@ export const SUGGESTIONS = [
   'How many units should I expect next month?',
 ];
 
-type Message = { role: 'user'; text: string } | { role: 'assistant'; answer: Answer } | { role: 'error'; text: string };
+type Message =
+  | { role: 'user'; text: string }
+  | { role: 'assistant'; answer: Answer }
+  | { role: 'error'; text: string };
 
-export function ChatPanel({ sessionId, ask = api.ask }: { sessionId: string; ask?: typeof api.ask }) {
+export function ChatPanel({
+  sessionId,
+  ask = api.ask,
+}: {
+  sessionId: string;
+  ask?: typeof api.ask;
+}) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const list = useRef<HTMLDivElement>(null);
   const mutation = useMutation({
     mutationFn: (question: string) => ask(sessionId, question),
-    onSuccess: (answer) => setMessages((m) => [...m, { role: 'assistant', answer }]),
+    onSuccess: (answer) =>
+      setMessages((m) => [...m, { role: 'assistant', answer }]),
     onError: (err) => {
       const e = friendlyError(err);
-      setMessages((m) => [...m, { role: 'error', text: [e.title, e.action].filter(Boolean).join(' ') }]);
+      setMessages((m) => [
+        ...m,
+        { role: 'error', text: [e.title, e.action].filter(Boolean).join(' ') },
+      ]);
       toast.error(e.title);
     },
   });
 
   useEffect(() => {
-    list.current?.scrollTo?.({ top: list.current.scrollHeight, behavior: 'smooth' });
+    list.current?.scrollTo?.({
+      top: list.current.scrollHeight,
+      behavior: 'smooth',
+    });
   }, [messages, mutation.isPending]);
 
   const trimmed = draft.trim();
@@ -62,7 +84,10 @@ export function ChatPanel({ sessionId, ask = api.ask }: { sessionId: string; ask
     <Card className="flex flex-col">
       <div className="border-b border-line px-5 py-3">
         <h2 className="font-serif text-xl">Ask about this bill</h2>
-        <p className="text-sm text-muted">Answers use only what is printed on your bill. Numbers are calculated, not guessed.</p>
+        <p className="text-sm text-muted">
+          Answers use only what is printed on your bill. Numbers are calculated,
+          not guessed.
+        </p>
       </div>
       <div
         ref={list}
@@ -87,20 +112,32 @@ export function ChatPanel({ sessionId, ask = api.ask }: { sessionId: string; ask
         )}
         {messages.map((m, i) =>
           m.role === 'user' ? (
-            <div key={i} className="ml-auto w-fit max-w-[85%] rounded-lg bg-ink px-3.5 py-2 text-sm text-canvas">
+            <div
+              key={i}
+              className="ml-auto w-fit max-w-[85%] rounded-lg bg-ink px-3.5 py-2 text-sm text-canvas"
+            >
               {m.text}
             </div>
           ) : m.role === 'error' ? (
-            <div key={i} role="alert" className="w-fit max-w-[85%] rounded-lg bg-bad-soft px-3.5 py-2 text-sm text-bad">
+            <div
+              key={i}
+              role="alert"
+              className="w-fit max-w-[85%] rounded-lg bg-bad-soft px-3.5 py-2 text-sm text-bad"
+            >
               {m.text}
             </div>
           ) : (
             <div key={i} className="max-w-[92%] animate-rise">
-              <p className="whitespace-pre-line text-[15px] leading-relaxed">{m.answer.answer}</p>
+              <p className="whitespace-pre-line text-[15px] leading-relaxed">
+                {m.answer.answer}
+              </p>
               <div className="mt-1.5 flex gap-1.5">
                 {m.answer.isEstimate && <Badge tone="info">Estimate</Badge>}
                 {!m.answer.grounded && (
-                  <Badge tone="warn" title="Some numbers could not be matched to the bill. Check them against the bill.">
+                  <Badge
+                    tone="warn"
+                    title="Some numbers could not be matched to the bill. Check them against the bill."
+                  >
                     Check numbers
                   </Badge>
                 )}
@@ -138,7 +175,13 @@ export function ChatPanel({ sessionId, ask = api.ask }: { sessionId: string; ask
             <SendIcon />
           </Button>
         </div>
-        <p id="question-count" className={cn('mt-1 text-right text-xs', tooLong ? 'text-bad' : 'text-muted')}>
+        <p
+          id="question-count"
+          className={cn(
+            'mt-1 text-right text-xs',
+            tooLong ? 'text-bad' : 'text-muted',
+          )}
+        >
           {draft.length}/{QUESTION_MAX_LENGTH}
         </p>
       </form>

@@ -6,10 +6,16 @@ import { APP_CONFIG, type AppConfig } from '../config/env';
 import { VISION_READER, type VisionReader } from '../ai/vision-reader';
 import { prepareImage } from './image-prep';
 import { providerFromFileName, toFacts } from './to-facts';
-import { SCALAR_FIELDS, type Reread, type ScalarField, type Transcription } from './transcription.schema';
+import {
+  SCALAR_FIELDS,
+  type Reread,
+  type ScalarField,
+  type Transcription,
+} from './transcription.schema';
 import { buildReport, CHECK_FIELDS, validateFacts } from './validators';
 
-const UNSUPPORTED = 'Only K-Electric, LESCO and IESCO electricity bills are supported.';
+const UNSUPPORTED =
+  'Only K-Electric, LESCO and IESCO electricity bills are supported.';
 
 @Injectable()
 export class ExtractionService {
@@ -21,23 +27,33 @@ export class ExtractionService {
   ) {}
 
   /** Image bytes → validated, PII-free facts. Values are never recalculated. */
-  async extract(input: Buffer, opts: { billId: string; fileName?: string }): Promise<BillFacts> {
+  async extract(
+    input: Buffer,
+    opts: { billId: string; fileName?: string },
+  ): Promise<BillFacts> {
     if (!this.config.aiConfigured) throw new AppError('AI_NOT_CONFIGURED');
     const started = Date.now();
     const image = await prepareImage(input);
     const providerHint = providerFromFileName(opts.fileName);
     const transcription = await this.reader.transcribe(image, providerHint);
-    if (!transcription.isElectricityBill) throw new AppError('NOT_A_BILL', UNSUPPORTED);
+    if (!transcription.isElectricityBill)
+      throw new AppError('NOT_A_BILL', UNSUPPORTED);
 
-    const ids = { billId: opts.billId, imageSha256: image.sha256, providerHint };
+    const ids = {
+      billId: opts.billId,
+      imageSha256: image.sha256,
+      providerHint,
+    };
     let facts = toFacts(transcription, ids);
     if (!facts.level1.provider) throw new AppError('NOT_A_BILL', UNSUPPORTED);
 
     let checks = validateFacts(facts);
     const failing = checks.filter((c) => c.status === 'fail');
     if (failing.length) {
-      const fields = [...new Set(failing.flatMap((c) => CHECK_FIELDS[c.id].fields))].filter(
-        (f): f is ScalarField => (SCALAR_FIELDS as readonly string[]).includes(f),
+      const fields = [
+        ...new Set(failing.flatMap((c) => CHECK_FIELDS[c.id].fields)),
+      ].filter((f): f is ScalarField =>
+        (SCALAR_FIELDS as readonly string[]).includes(f),
       );
       const lines = failing.some((c) => CHECK_FIELDS[c.id].lines);
       try {
@@ -50,7 +66,9 @@ export class ExtractionService {
         checks = validateFacts(facts);
       } catch (err) {
         // Keep the first reading; the failing fields stay flagged for the user to verify.
-        this.logger.warn(`re-read failed for ${opts.billId}: ${(err as AppError).code ?? 'error'}`);
+        this.logger.warn(
+          `re-read failed for ${opts.billId}: ${(err as AppError).code ?? 'error'}`,
+        );
       }
     }
 
@@ -86,8 +104,17 @@ function scrub(facts: BillFacts): BillFacts {
   const tariff = facts.level1.tariff;
   return {
     ...facts,
-    level1: { ...facts.level1, tariff: tariff && redactPii(tariff).redactions ? null : tariff },
-    latePayment: facts.latePayment.map((r) => ({ ...r, label: clean(r.label) })),
-    netMetering: { ...facts.netMetering, indicators: facts.netMetering.indicators.map(clean) },
+    level1: {
+      ...facts.level1,
+      tariff: tariff && redactPii(tariff).redactions ? null : tariff,
+    },
+    latePayment: facts.latePayment.map((r) => ({
+      ...r,
+      label: clean(r.label),
+    })),
+    netMetering: {
+      ...facts.netMetering,
+      indicators: facts.netMetering.indicators.map(clean),
+    },
   };
 }

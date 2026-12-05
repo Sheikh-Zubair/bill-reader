@@ -4,11 +4,15 @@ import { createChatModel, toAiError } from './model.factory';
 describe('createChatModel', () => {
   it('throws AI_NOT_CONFIGURED without a key', async () => {
     const config = loadConfig({ MODEL_PROVIDER: 'anthropic' });
-    await expect(createChatModel(config, 'answer')).rejects.toMatchObject({ code: 'AI_NOT_CONFIGURED' });
+    await expect(createChatModel(config, 'answer')).rejects.toMatchObject({
+      code: 'AI_NOT_CONFIGURED',
+    });
   });
 
   it('treats placeholder keys as missing', () => {
-    const config = loadConfig({ ANTHROPIC_API_KEY: 'your-anthropic-api-key-here' });
+    const config = loadConfig({
+      ANTHROPIC_API_KEY: 'your-anthropic-api-key-here',
+    });
     expect(config.apiKey).toBeNull();
     expect(config.aiConfigured).toBe(false);
   });
@@ -23,7 +27,13 @@ describe('toAiError', () => {
     [{ status: 401, message: 'invalid x-api-key' }, 'AI_AUTH_FAILED'],
     [{ status: 429, message: 'Too many requests' }, 'AI_RATE_LIMITED'],
     [{ message: 'RESOURCE_EXHAUSTED: quota' }, 'AI_RATE_LIMITED'],
-    [{ name: 'TimeoutError', message: 'The operation was aborted due to timeout' }, 'AI_TIMEOUT'],
+    [
+      {
+        name: 'TimeoutError',
+        message: 'The operation was aborted due to timeout',
+      },
+      'AI_TIMEOUT',
+    ],
     [{ name: 'AbortError', message: 'Aborted' }, 'AI_TIMEOUT'],
     [new Error('Failed to parse structured output'), 'AI_BAD_OUTPUT'],
   ])('maps %o to %s', (err, code) => {

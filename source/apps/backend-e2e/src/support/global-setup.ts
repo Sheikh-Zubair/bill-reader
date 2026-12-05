@@ -15,7 +15,13 @@ module.exports = async function () {
   const start = (port: number, env: Record<string, string>) =>
     spawn(process.execPath, ['dist/apps/backend/main.js'], {
       cwd: workspaceRoot,
-      env: { ...process.env, PORT: String(port), BATCH_ROOT: '..', MAX_UPLOAD_MB: '10', ...env },
+      env: {
+        ...process.env,
+        PORT: String(port),
+        BATCH_ROOT: '..',
+        MAX_UPLOAD_MB: '10',
+        ...env,
+      },
       stdio: ['ignore', 'ignore', 'inherit'],
     });
   globalThis.__BACKEND__ = [

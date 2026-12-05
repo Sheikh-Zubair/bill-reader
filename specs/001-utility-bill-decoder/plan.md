@@ -13,13 +13,13 @@ UI that produce `level1.csv` / `level2.csv` with the same logic.
 
 Technical approach (details and rejected alternatives in [research.md](./research.md)):
 
-- **Reader**: a vision LLM *transcribes* printed values with a short evidence snippet per value
+- **Reader**: a vision LLM _transcribes_ printed values with a short evidence snippet per value
   into a strict schema; code (not the model) normalises numbers, signs and dates; deterministic
   reconciliation checks run on the result; failed checks trigger one targeted re-read of only
   the disputed fields; anything still unsupported becomes `null`. No OCR engine in v1.
 - **Brain**: LangChain v1 `createAgent` (a LangGraph graph) with typed, deterministic analysis
   tools (history stats, seasons, trends, forecasts, bill estimates, tax share, payments,
-  surcharges, net metering). A post-answer *number-grounding verifier* rejects any figure not
+  surcharges, net metering). A post-answer _number-grounding verifier_ rejects any figure not
   traceable to the facts or a tool result and triggers one corrective retry. LangGraph
   checkpointer gives per-session follow-up memory.
 - **Provider-agnostic models** through `initChatModel` (Anthropic / OpenAI / Google), chosen by
@@ -75,17 +75,17 @@ routes (Decode, Batch).
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
-| Principle | Gate | Status |
-|---|---|---|
-| I. Nx + NestJS + React | Nx workspace with `apps/backend` (Nest), `apps/frontend` (React), shared `libs/contracts`; strict TS; latest stable versions pinned | PASS |
-| II. Ponytail discipline | Each new dependency justified (research R-1…R-12 + table below); no OCR engine, no DB, no custom graph until measured need; validation/security/a11y kept | PASS |
-| III. Unit + E2E | Unit tests for normaliser, validators, analysis tools, verifier, CSV writer, PII guard; API e2e (Supertest) and browser e2e (Playwright); every spec edge case mapped to a test in tasks | PASS |
-| IV. Edge-case-first | Spec lists edge cases in four groups; each has a handling strategy in [data-model.md](./data-model.md) and [contracts/](./contracts/) | PASS |
-| V. Optimization & fit | Every decision in research.md answers *best/most efficient?* and *bigger picture?* | PASS |
-| Tech standards | Zod-validated DTOs at the boundary and in the frontend; env-only secrets; upload type/size + decode check; Nx module boundaries lint; OWASP (helmet, CORS allow-list, throttling, path allow-list, no secrets in errors) | PASS |
-| Quality gates | `nx affected -t lint test build e2e` in CI; ponytail-style review before merge | PASS |
+| Principle               | Gate                                                                                                                                                                                                                     | Status |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| I. Nx + NestJS + React  | Nx workspace with `apps/backend` (Nest), `apps/frontend` (React), shared `libs/contracts`; strict TS; latest stable versions pinned                                                                                      | PASS   |
+| II. Ponytail discipline | Each new dependency justified (research R-1…R-12 + table below); no OCR engine, no DB, no custom graph until measured need; validation/security/a11y kept                                                                | PASS   |
+| III. Unit + E2E         | Unit tests for normaliser, validators, analysis tools, verifier, CSV writer, PII guard; API e2e (Supertest) and browser e2e (Playwright); every spec edge case mapped to a test in tasks                                 | PASS   |
+| IV. Edge-case-first     | Spec lists edge cases in four groups; each has a handling strategy in [data-model.md](./data-model.md) and [contracts/](./contracts/)                                                                                    | PASS   |
+| V. Optimization & fit   | Every decision in research.md answers _best/most efficient?_ and _bigger picture?_                                                                                                                                       | PASS   |
+| Tech standards          | Zod-validated DTOs at the boundary and in the frontend; env-only secrets; upload type/size + decode check; Nx module boundaries lint; OWASP (helmet, CORS allow-list, throttling, path allow-list, no secrets in errors) | PASS   |
+| Quality gates           | `nx affected -t lint test build e2e` in CI; ponytail-style review before merge                                                                                                                                           | PASS   |
 
 **Post-design re-check (after Phase 1)**: PASS — the design adds no unlisted dependency or
 project; Complexity Tracking below records the justified additions.
@@ -157,13 +157,13 @@ Domain logic stays inside the backend app until a second consumer exists (Princi
 
 ## Key Design Answers (Principle V)
 
-| Area | Best / most efficient? | Bigger picture |
-|---|---|---|
-| Reader | Vision LLM transcription + code normalisation + reconciliation + targeted re-read gives accuracy without paying for multi-pass on every bill | Its `BillFacts` is the single input to the brain, UI and CSVs; evidence + flags feed UI "verify" badges |
-| Brain | Tool-calling agent with deterministic math beats a single prompt on numbers and beats a hand-built multi-node graph on code size | `createAgent` *is* a LangGraph graph, so nodes (e.g. a planner) can be added later without rewrite |
-| Batch | Same services in a Nest standalone context; SHA-256 cache makes reruns cheap | The SHA-256 is the seed for the deferred duplicate-detection feature |
-| Storage | No DB until history is built | `node:sqlite` (built-in) is the planned store, keyed by SHA-256 |
-| UI | Tailwind + copied Radix primitives: accessible, small, no heavy kit | Same zod contracts parse every response |
+| Area    | Best / most efficient?                                                                                                                       | Bigger picture                                                                                          |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Reader  | Vision LLM transcription + code normalisation + reconciliation + targeted re-read gives accuracy without paying for multi-pass on every bill | Its `BillFacts` is the single input to the brain, UI and CSVs; evidence + flags feed UI "verify" badges |
+| Brain   | Tool-calling agent with deterministic math beats a single prompt on numbers and beats a hand-built multi-node graph on code size             | `createAgent` _is_ a LangGraph graph, so nodes (e.g. a planner) can be added later without rewrite      |
+| Batch   | Same services in a Nest standalone context; SHA-256 cache makes reruns cheap                                                                 | The SHA-256 is the seed for the deferred duplicate-detection feature                                    |
+| Storage | No DB until history is built                                                                                                                 | `node:sqlite` (built-in) is the planned store, keyed by SHA-256                                         |
+| UI      | Tailwind + copied Radix primitives: accessible, small, no heavy kit                                                                          | Same zod contracts parse every response                                                                 |
 
 ## Deferred Features (post-core, not in tasks for this feature)
 
@@ -176,14 +176,14 @@ Domain logic stays inside the backend app until a second consumer exists (Princi
 
 ## Complexity Tracking
 
-| Addition | Why Needed | Simpler Alternative Rejected Because |
-|---|---|---|
-| LangChain/LangGraph (`langchain`, `@langchain/*`) | Provider-agnostic models, structured output, tool-calling agent loop, thread memory | Hand-written tool loop per provider ×3 is more code and less tested |
-| `sharp` | Auto-orient (EXIF), downscale, real-image decode check | No built-in image decoding in Node |
-| `csv-parse` / `csv-stringify` | RFC 4180 quoting with JSON-in-cell (doubled quotes) is scored | Hand-rolled CSV is a known bug source |
-| `libs/contracts` (3rd project) | FE and BE must share exact schemas | Duplicated types drift |
-| `recharts` | Consumption-history chart (stretch goal) | Hand-drawn SVG chart with axes/tooltips/a11y is more code |
-| `@tanstack/react-query` | Upload/question mutations, loading/error/retry state, cache of session facts | Hand-rolled `useEffect` fetch state repeats loading/error/race handling in every view |
-| `react-router` | Two routes (`/`, `/batch`) with back/forward and deep links | Manual `history` handling; Nx React generator already wires it |
-| `sonner` | Accessible, stacked toasts for async errors (aria-live) | Radix Toast needs a provider, viewport and queue logic written by hand |
-| `@axe-core/playwright` (dev) | Automated a11y checks in browser e2e (constitution II keeps a11y non-negotiable) | Manual audits are not repeatable in CI |
+| Addition                                          | Why Needed                                                                          | Simpler Alternative Rejected Because                                                  |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| LangChain/LangGraph (`langchain`, `@langchain/*`) | Provider-agnostic models, structured output, tool-calling agent loop, thread memory | Hand-written tool loop per provider ×3 is more code and less tested                   |
+| `sharp`                                           | Auto-orient (EXIF), downscale, real-image decode check                              | No built-in image decoding in Node                                                    |
+| `csv-parse` / `csv-stringify`                     | RFC 4180 quoting with JSON-in-cell (doubled quotes) is scored                       | Hand-rolled CSV is a known bug source                                                 |
+| `libs/contracts` (3rd project)                    | FE and BE must share exact schemas                                                  | Duplicated types drift                                                                |
+| `recharts`                                        | Consumption-history chart (stretch goal)                                            | Hand-drawn SVG chart with axes/tooltips/a11y is more code                             |
+| `@tanstack/react-query`                           | Upload/question mutations, loading/error/retry state, cache of session facts        | Hand-rolled `useEffect` fetch state repeats loading/error/race handling in every view |
+| `react-router`                                    | Two routes (`/`, `/batch`) with back/forward and deep links                         | Manual `history` handling; Nx React generator already wires it                        |
+| `sonner`                                          | Accessible, stacked toasts for async errors (aria-live)                             | Radix Toast needs a provider, viewport and queue logic written by hand                |
+| `@axe-core/playwright` (dev)                      | Automated a11y checks in browser e2e (constitution II keeps a11y non-negotiable)    | Manual audits are not repeatable in CI                                                |

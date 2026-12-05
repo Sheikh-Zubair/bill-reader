@@ -13,18 +13,45 @@
     "current_reading": null,
     "units_consumed": 901,
     "charges": [
-      { "type": "fixed", "amount": 3375 },
-      { "type": "energy", "amount": 26257.99 },
-      { "type": "energy", "amount": 6582.43 },
-      { "type": "quarterly_adjustment", "amount": -1442.74 },
-      { "type": "quarterly_adjustment", "amount": 61.1 },
-      { "type": "fpa", "amount": 354.19 },
-      { "type": "surcharge", "amount": 2910.04 }
+      {
+        "type": "fixed",
+        "amount": 3375
+      },
+      {
+        "type": "energy",
+        "amount": 26257.99
+      },
+      {
+        "type": "energy",
+        "amount": 6582.43
+      },
+      {
+        "type": "quarterly_adjustment",
+        "amount": -1442.74
+      },
+      {
+        "type": "quarterly_adjustment",
+        "amount": 61.1
+      },
+      {
+        "type": "fpa",
+        "amount": 354.19
+      },
+      {
+        "type": "surcharge",
+        "amount": 2910.04
+      }
     ],
     "total_charges": 38098.01,
     "taxes": [
-      { "type": "electricity_duty", "amount": 520.85 },
-      { "type": "gst", "amount": 6951.39 }
+      {
+        "type": "electricity_duty",
+        "amount": 520.85
+      },
+      {
+        "type": "gst",
+        "amount": 6951.39
+      }
     ],
     "total_taxes": 7472.24,
     "current_bill": 45570.25,
@@ -32,6 +59,12 @@
     "payable_within_due_date": 0,
     "payable_after_due_date": 0
   },
-  "uncertain": ["charges", "total_charges", "payable_within_due_date", "payable_after_due_date", "tariff"],
+  "uncertain": [
+    "charges",
+    "total_charges",
+    "payable_within_due_date",
+    "payable_after_due_date",
+    "tariff"
+  ],
   "answers": []
 }

@@ -13,8 +13,14 @@
     "current_reading": 9459,
     "units_consumed": 158,
     "charges": [
-      { "type": "energy", "amount": 6102 },
-      { "type": "subsidy", "amount": -3332 }
+      {
+        "type": "energy",
+        "amount": 6102
+      },
+      {
+        "type": "subsidy",
+        "amount": -3332
+      }
     ],
     "total_charges": 2770,
     "taxes": [],

@@ -6,13 +6,19 @@ export const ACCEPTED_TYPES = ['image/png', 'image/jpeg'];
 
 /** Client-side check that mirrors the server rules; the server still validates. */
 export function checkFile(file: File, maxMb: number): string | null {
-  if (!ACCEPTED_TYPES.includes(file.type)) return 'Only PNG or JPEG images are accepted.';
+  if (!ACCEPTED_TYPES.includes(file.type))
+    return 'Only PNG or JPEG images are accepted.';
   if (file.size === 0) return 'The file is empty.';
-  if (file.size > maxMb * 1024 * 1024) return `The file is larger than ${maxMb} MB.`;
+  if (file.size > maxMb * 1024 * 1024)
+    return `The file is larger than ${maxMb} MB.`;
   return null;
 }
 
-const STAGES = ['Reading the bill…', 'Checking that the numbers add up…', 'Organising charges and history…'];
+const STAGES = [
+  'Reading the bill…',
+  'Checking that the numbers add up…',
+  'Organising charges and history…',
+];
 
 export function Uploader({
   onFile,
@@ -32,7 +38,10 @@ export function Uploader({
 
   useEffect(() => {
     if (!pending) return setStage(0);
-    const timer = setInterval(() => setStage((s) => Math.min(s + 1, STAGES.length - 1)), 6000);
+    const timer = setInterval(
+      () => setStage((s) => Math.min(s + 1, STAGES.length - 1)),
+      6000,
+    );
     return () => clearInterval(timer);
   }, [pending]);
 
@@ -69,9 +78,15 @@ export function Uploader({
         </span>
         <div>
           <p className="text-base font-medium">Drop a bill image here</p>
-          <p className="text-sm text-muted">PNG or JPEG, up to {maxMb} MB. Photos and scans both work.</p>
+          <p className="text-sm text-muted">
+            PNG or JPEG, up to {maxMb} MB. Photos and scans both work.
+          </p>
         </div>
-        <Button onClick={() => input.current?.click()} disabled={pending} aria-describedby="upload-status">
+        <Button
+          onClick={() => input.current?.click()}
+          disabled={pending}
+          aria-describedby="upload-status"
+        >
           {pending ? 'Reading…' : 'Choose an image'}
         </Button>
         <input
@@ -86,14 +101,24 @@ export function Uploader({
             e.target.value = '';
           }}
         />
-        <p id="upload-status" role="status" aria-live="polite" className="min-h-5 text-sm text-muted">
+        <p
+          id="upload-status"
+          role="status"
+          aria-live="polite"
+          className="min-h-5 text-sm text-muted"
+        >
           {pending ? STAGES[stage] : ''}
         </p>
       </div>
       {message && (
-        <div role="alert" className="mt-4 rounded-lg border border-line bg-bad-soft px-4 py-3 text-sm text-bad">
+        <div
+          role="alert"
+          className="mt-4 rounded-lg border border-line bg-bad-soft px-4 py-3 text-sm text-bad"
+        >
           <p className="font-medium">{message}</p>
-          {!localError && error?.action && <p className="mt-0.5 opacity-90">{error.action}</p>}
+          {!localError && error?.action && (
+            <p className="mt-0.5 opacity-90">{error.action}</p>
+          )}
         </div>
       )}
     </div>

@@ -164,10 +164,10 @@ bigger-picture fit? Versions verified on npm on 2026-12-05.
   Design: calm, editorial "financial instrument" look — warm-neutral surfaces, one accent
   colour, tabular numerals for money, generous spacing, subtle depth (no heavy gradients),
   light/dark via `prefers-color-scheme` + toggle, `prefers-reduced-motion` respected.
-  Layout: desktop split view — left a zoom/pan bill viewer, right tabs *Summary* (bento
-  cards: payable now/after due, due date countdown, units, current bill), *Charges & Taxes*
-  (tables with totals and flag badges), *History* (units chart + payments table), and a
-  persistent *Ask* chat panel with suggested question chips; mobile stacks the panes.
+  Layout: desktop split view — left a zoom/pan bill viewer, right tabs _Summary_ (bento
+  cards: payable now/after due, due date countdown, units, current bill), _Charges & Taxes_
+  (tables with totals and flag badges), _History_ (units chart + payments table), and a
+  persistent _Ask_ chat panel with suggested question chips; mobile stacks the panes.
   Null values render as "Not shown on bill"; flagged values get a "verify" badge with the
   reason on hover/focus. Batch page: folder picker (allow-listed), live per-bill progress,
   download buttons.

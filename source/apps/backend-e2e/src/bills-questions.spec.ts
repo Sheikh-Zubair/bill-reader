@@ -12,8 +12,15 @@ describe('POST /api/bills/:id/questions', () => {
   let sessionId: string;
 
   beforeAll(async () => {
-    sessionId = (await json(await upload(billFile('docs/train/bills/KESC_0008.png'), 'KESC_0008.png', 'image/png')))
-      .sessionId;
+    sessionId = (
+      await json(
+        await upload(
+          billFile('docs/train/bills/KESC_0008.png'),
+          'KESC_0008.png',
+          'image/png',
+        ),
+      )
+    ).sessionId;
   });
 
   it('answers from the bill facts using a tool', async () => {
@@ -38,19 +45,25 @@ describe('POST /api/bills/:id/questions', () => {
   });
 
   it('returns 404 for unknown sessions', async () => {
-    const res = await ask('00000000-0000-4000-8000-000000000000', { question: 'hi' });
+    const res = await ask('00000000-0000-4000-8000-000000000000', {
+      question: 'hi',
+    });
     expect(res.status).toBe(404);
     expect((await json(res)).error.code).toBe('SESSION_NOT_FOUND');
   });
 
   it('rejects oversized JSON bodies', async () => {
-    const res = await ask(sessionId, { question: 'a', pad: 'x'.repeat(200_000) });
+    const res = await ask(sessionId, {
+      question: 'a',
+      pad: 'x'.repeat(200_000),
+    });
     expect(res.status).toBe(413);
   });
 
   it('rate-limits question floods with 429', async () => {
     const statuses: number[] = [];
-    for (let i = 0; i < 32; i++) statuses.push((await ask(sessionId, { question: `q${i}` })).status);
+    for (let i = 0; i < 32; i++)
+      statuses.push((await ask(sessionId, { question: `q${i}` })).status);
     expect(statuses).toContain(429);
     const res = await ask(sessionId, { question: 'again' });
     expect((await json(res)).error.code).toBe('RATE_LIMITED');

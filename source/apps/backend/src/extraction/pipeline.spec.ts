@@ -7,9 +7,17 @@ import { ExtractionService } from './extraction.service';
 import { compareLevel1 } from '../eval/compare';
 
 const REPO = resolve(__dirname, '../../../../..');
-const BILLS = ['KESC_0008', 'KESC_0004', 'IESCO_0004', 'LESCO_0005', 'LESCO_0006'];
+const BILLS = [
+  'KESC_0008',
+  'KESC_0004',
+  'IESCO_0004',
+  'LESCO_0005',
+  'LESCO_0006',
+];
 const imagePath = (id: string) =>
-  ['png', 'jpg'].map((ext) => resolve(REPO, 'docs/train/bills', `${id}.${ext}`)).find(existsSync);
+  ['png', 'jpg']
+    .map((ext) => resolve(REPO, 'docs/train/bills', `${id}.${ext}`))
+    .find(existsSync);
 
 const config = loadConfig({ AI_MODE: 'fake' });
 const service = new ExtractionService(
@@ -18,20 +26,29 @@ const service = new ExtractionService(
 );
 
 describe('extraction pipeline on recorded training transcriptions', () => {
-  it.each(BILLS)('%s matches the hand-verified reference (excluding uncertain fields)', async (id) => {
-    const path = imagePath(id);
-    if (!path) return; // training images are not part of every checkout
-    const facts = await service.extract(readFileSync(path), { billId: id, fileName: path });
-    const ref = loadReference(id);
-    const result = compareLevel1(facts.level1, ref.level1, ref.uncertain);
-    expect(result.mismatches).toEqual([]);
-    expect(result.invented).toEqual([]);
-  });
+  it.each(BILLS)(
+    '%s matches the hand-verified reference (excluding uncertain fields)',
+    async (id) => {
+      const path = imagePath(id);
+      if (!path) return; // training images are not part of every checkout
+      const facts = await service.extract(readFileSync(path), {
+        billId: id,
+        fileName: path,
+      });
+      const ref = loadReference(id);
+      const result = compareLevel1(facts.level1, ref.level1, ref.uncertain);
+      expect(result.mismatches).toEqual([]);
+      expect(result.invented).toEqual([]);
+    },
+  );
 
   it('fixes a misread with the targeted re-read (LESCO_0006)', async () => {
     const path = imagePath('LESCO_0006');
     if (!path) return;
-    const facts = await service.extract(readFileSync(path), { billId: 'LESCO_0006', fileName: path });
+    const facts = await service.extract(readFileSync(path), {
+      billId: 'LESCO_0006',
+      fileName: path,
+    });
     expect(facts.level1.units_consumed).toBe(65);
     expect(facts.validation.rereadPerformed).toBe(true);
     expect(facts.validation.flaggedFields).not.toContain('units_consumed');

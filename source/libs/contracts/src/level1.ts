@@ -23,7 +23,10 @@ export const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const isoMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 const amount = z.number().finite();
 
-export const chargeLineSchema = z.object({ type: z.enum(CHARGE_TYPES), amount });
+export const chargeLineSchema = z.object({
+  type: z.enum(CHARGE_TYPES),
+  amount,
+});
 export const taxLineSchema = z.object({ type: z.enum(TAX_TYPES), amount });
 
 // Key order is the official order from guide §5.1 and is preserved on serialisation.

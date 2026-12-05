@@ -23,22 +23,39 @@ describe('level1 contract', () => {
 
   it('rejects unknown charge types and providers', () => {
     expect(() =>
-      level1Schema.parse({ ...emptyLevel1(), charges: [{ type: 'tax', amount: 1 }] }),
+      level1Schema.parse({
+        ...emptyLevel1(),
+        charges: [{ type: 'tax', amount: 1 }],
+      }),
     ).toThrow();
-    expect(() => level1Schema.parse({ ...emptyLevel1(), provider: 'KESC' })).toThrow();
+    expect(() =>
+      level1Schema.parse({ ...emptyLevel1(), provider: 'KESC' }),
+    ).toThrow();
   });
 
   it('rejects malformed dates', () => {
-    expect(() => level1Schema.parse({ ...emptyLevel1(), due_date: '21 Apr 2026' })).toThrow();
-    expect(() => level1Schema.parse({ ...emptyLevel1(), bill_month: '2026-13' })).toThrow();
+    expect(() =>
+      level1Schema.parse({ ...emptyLevel1(), due_date: '21 Apr 2026' }),
+    ).toThrow();
+    expect(() =>
+      level1Schema.parse({ ...emptyLevel1(), bill_month: '2026-13' }),
+    ).toThrow();
   });
 });
 
 describe('question contract', () => {
   it('trims and bounds length to 1..500', () => {
-    expect(questionRequestSchema.parse({ question: '  hi  ' }).question).toBe('hi');
-    expect(questionRequestSchema.safeParse({ question: '   ' }).success).toBe(false);
-    expect(questionRequestSchema.safeParse({ question: 'x'.repeat(501) }).success).toBe(false);
-    expect(questionRequestSchema.safeParse({ question: 'x'.repeat(500) }).success).toBe(true);
+    expect(questionRequestSchema.parse({ question: '  hi  ' }).question).toBe(
+      'hi',
+    );
+    expect(questionRequestSchema.safeParse({ question: '   ' }).success).toBe(
+      false,
+    );
+    expect(
+      questionRequestSchema.safeParse({ question: 'x'.repeat(501) }).success,
+    ).toBe(false);
+    expect(
+      questionRequestSchema.safeParse({ question: 'x'.repeat(500) }).success,
+    ).toBe(true);
   });
 });

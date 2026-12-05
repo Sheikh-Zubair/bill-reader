@@ -10,7 +10,9 @@ import { BatchPage } from '../features/batch/batch-page';
 function useTheme() {
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem('theme');
-    return saved ? saved === 'dark' : window.matchMedia?.('(prefers-color-scheme: dark)').matches === true;
+    return saved
+      ? saved === 'dark'
+      : window.matchMedia?.('(prefers-color-scheme: dark)').matches === true;
   });
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
@@ -20,17 +22,24 @@ function useTheme() {
 }
 
 function AiBanner() {
-  const health = useQuery({ queryKey: ['health'], queryFn: api.health, retry: 1 });
+  const health = useQuery({
+    queryKey: ['health'],
+    queryFn: api.health,
+    retry: 1,
+  });
   if (health.isError) {
     return (
-      <Banner>Cannot reach the server. Start the backend with the command in the README.</Banner>
+      <Banner>
+        Cannot reach the server. Start the backend with the command in the
+        README.
+      </Banner>
     );
   }
   if (health.data && !health.data.aiConfigured) {
     return (
       <Banner>
-        The AI service is not configured. Add your provider and API key to <code>source/.env</code> and restart
-        the backend.
+        The AI service is not configured. Add your provider and API key to{' '}
+        <code>source/.env</code> and restart the backend.
       </Banner>
     );
   }
@@ -49,18 +58,28 @@ function Banner({ children }: { children: React.ReactNode }) {
 }
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  cn('whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition', isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink');
+  cn(
+    'whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition',
+    isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink',
+  );
 
 export function App() {
   const [dark, setDark] = useTheme();
   return (
     <div className="min-h-dvh">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:p-2"
+      >
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
-          <NavLink to="/" aria-label="Bill Decoder home" className="flex items-center gap-2 font-serif text-lg tracking-tight">
+          <NavLink
+            to="/"
+            aria-label="Bill Decoder home"
+            className="flex items-center gap-2 font-serif text-lg tracking-tight"
+          >
             <LogoMark className="text-accent" />
             <span className="hidden sm:inline">Bill Decoder</span>
           </NavLink>

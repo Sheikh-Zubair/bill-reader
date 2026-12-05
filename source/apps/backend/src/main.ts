@@ -35,7 +35,9 @@ async function bootstrap() {
       // @nx/js isn't installed
     }
   }
-  const ai = config.aiConfigured ? `${config.aiMode === 'fake' ? 'fake' : config.provider} AI` : 'AI NOT CONFIGURED';
+  const ai = config.aiConfigured
+    ? `${config.aiMode === 'fake' ? 'fake' : config.provider} AI`
+    : 'AI NOT CONFIGURED';
   Logger.log(`API on http://localhost:${config.port}/api (${ai})`, 'Bootstrap');
 }
 

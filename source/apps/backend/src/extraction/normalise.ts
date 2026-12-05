@@ -1,4 +1,17 @@
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTHS = [
+  'jan',
+  'feb',
+  'mar',
+  'apr',
+  'may',
+  'jun',
+  'jul',
+  'aug',
+  'sep',
+  'oct',
+  'nov',
+  'dec',
+];
 const MONTH_NAMES = [
   'January',
   'February',
@@ -83,7 +96,9 @@ export function parseDate(raw: string | null | undefined): string | null {
   const s = toAsciiDigits(raw).trim().replace(/\s+/g, ' ');
   let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (m) return iso(+m[1], +m[2], +m[3]);
-  m = s.match(/^(\d{1,2})(?:st|nd|rd|th)?[\s\-./]+([A-Za-z]{3,9})\.?[\s\-./,]+(\d{2}|\d{4})$/);
+  m = s.match(
+    /^(\d{1,2})(?:st|nd|rd|th)?[\s\-./]+([A-Za-z]{3,9})\.?[\s\-./,]+(\d{2}|\d{4})$/,
+  );
   if (m) {
     const month = monthIndex(m[2]);
     return month ? iso(fullYear(m[3]), month, +m[1]) : null;

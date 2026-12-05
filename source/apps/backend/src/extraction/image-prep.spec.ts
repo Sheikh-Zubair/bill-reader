@@ -1,8 +1,15 @@
 import sharp from 'sharp';
 import { prepareImage } from './image-prep';
 
-async function image(width: number, height: number, format: 'png' | 'jpeg' | 'webp', orientation?: number) {
-  let img = sharp({ create: { width, height, channels: 3, background: '#ffffff' } });
+async function image(
+  width: number,
+  height: number,
+  format: 'png' | 'jpeg' | 'webp',
+  orientation?: number,
+) {
+  let img = sharp({
+    create: { width, height, channels: 3, background: '#ffffff' },
+  });
   if (orientation) img = img.withMetadata({ orientation });
   return img.toFormat(format).toBuffer();
 }
@@ -28,18 +35,34 @@ describe('prepareImage', () => {
     expect(Math.max(out.width, out.height)).toBe(2400);
   });
 
+  it('adds overlapping zoomed tiles for large pages only', async () => {
+    const page = await prepareImage(await image(1653, 2339, 'png'));
+    expect(page.tiles).toHaveLength(6);
+    const tile = await sharp(page.tiles[0]).metadata();
+    expect(tile.width).toBeGreaterThan(1653 / 2);
+    expect((await prepareImage(await image(720, 790, 'png'))).tiles).toEqual(
+      [],
+    );
+  });
+
   it('rejects other formats', async () => {
-    await expect(prepareImage(await image(800, 800, 'webp'))).rejects.toMatchObject({ code: 'INVALID_FILE_TYPE' });
+    await expect(
+      prepareImage(await image(800, 800, 'webp')),
+    ).rejects.toMatchObject({ code: 'INVALID_FILE_TYPE' });
   });
 
   it.each([
     ['empty', Buffer.alloc(0)],
     ['corrupt', Buffer.from('not an image at all')],
   ])('rejects %s files as unreadable', async (_name, buf) => {
-    await expect(prepareImage(buf)).rejects.toMatchObject({ code: 'UNREADABLE_IMAGE' });
+    await expect(prepareImage(buf)).rejects.toMatchObject({
+      code: 'UNREADABLE_IMAGE',
+    });
   });
 
   it('rejects tiny images as unreadable', async () => {
-    await expect(prepareImage(await image(120, 90, 'png'))).rejects.toMatchObject({ code: 'UNREADABLE_IMAGE' });
+    await expect(
+      prepareImage(await image(120, 90, 'png')),
+    ).rejects.toMatchObject({ code: 'UNREADABLE_IMAGE' });
   });
 });

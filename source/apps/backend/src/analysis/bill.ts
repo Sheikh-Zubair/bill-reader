@@ -1,4 +1,8 @@
-import { CHARGE_TYPES, TAX_TYPES, type BillFacts } from '@bill-reader/contracts';
+import {
+  CHARGE_TYPES,
+  TAX_TYPES,
+  type BillFacts,
+} from '@bill-reader/contracts';
 import { addMonths, missing, ok, r2, series, type Result } from './common';
 
 export const SECTIONS = [
@@ -15,9 +19,13 @@ export const SECTIONS = [
 ] as const;
 export type Section = (typeof SECTIONS)[number];
 
-const sum = (xs: { amount: number }[]) => r2(xs.reduce((s, x) => s + x.amount, 0));
+const sum = (xs: { amount: number }[]) =>
+  r2(xs.reduce((s, x) => s + x.amount, 0));
 
-export function billSection(facts: BillFacts, section: Section): Result<unknown> {
+export function billSection(
+  facts: BillFacts,
+  section: Section,
+): Result<unknown> {
   const l = facts.level1;
   switch (section) {
     case 'summary':
@@ -38,11 +46,25 @@ export function billSection(facts: BillFacts, section: Section): Result<unknown>
         uncertain_fields: facts.validation.flaggedFields,
       });
     case 'charges':
-      return ok({ lines: l.charges, printed_total: l.total_charges, sum_of_lines: sum(l.charges) });
+      return ok({
+        lines: l.charges,
+        printed_total: l.total_charges,
+        sum_of_lines: sum(l.charges),
+      });
     case 'taxes':
-      return ok({ lines: l.taxes, printed_total: l.total_taxes, sum_of_lines: sum(l.taxes), printed_split: facts.printedSplit });
+      return ok({
+        lines: l.taxes,
+        printed_total: l.total_taxes,
+        sum_of_lines: sum(l.taxes),
+        printed_split: facts.printedSplit,
+      });
     case 'dates':
-      return ok({ bill_month: l.bill_month, reading_date: l.reading_date, issue_date: l.issue_date, due_date: l.due_date });
+      return ok({
+        bill_month: l.bill_month,
+        reading_date: l.reading_date,
+        issue_date: l.issue_date,
+        due_date: l.due_date,
+      });
     case 'meters':
       return ok({
         previous_reading: l.previous_reading,
@@ -61,12 +83,14 @@ export function billSection(facts: BillFacts, section: Section): Result<unknown>
         due_date: l.due_date,
         payable_after_due_date: after,
         late_rows: facts.latePayment,
-        extra_if_paid_late: within !== null && after !== null ? r2(after - within) : null,
+        extra_if_paid_late:
+          within !== null && after !== null ? r2(after - within) : null,
       });
     }
     case 'fuelAdjustment': {
       const lines = l.charges.filter((c) => c.type === 'fpa');
-      if (!lines.length && facts.fuelAdjustment.amount === null) return missing(['fuel adjustment (FPA/FCA) line']);
+      if (!lines.length && facts.fuelAdjustment.amount === null)
+        return missing(['fuel adjustment (FPA/FCA) line']);
       return ok({
         fpa_lines: lines,
         amount: facts.fuelAdjustment.amount ?? sum(lines),
@@ -74,40 +98,74 @@ export function billSection(facts: BillFacts, section: Section): Result<unknown>
       });
     }
     case 'netMetering':
-      return ok(facts.netMetering, ['meters', 'history.units', 'printed text'], [
-        facts.netMetering.isNetMetered
-          ? 'net-metering indicators are printed on the bill'
-          : 'no net-metering indicator is printed (no import/export meters, no negative units, no net-metering text)',
-      ]);
+      return ok(
+        facts.netMetering,
+        ['meters', 'history.units', 'printed text'],
+        [
+          facts.netMetering.isNetMetered
+            ? 'net-metering indicators are printed on the bill'
+            : 'no net-metering indicator is printed (no import/export meters, no negative units, no net-metering text)',
+        ],
+      );
     case 'history':
-      return facts.history.length ? ok(facts.history) : missing(['billing history table']);
+      return facts.history.length
+        ? ok(facts.history)
+        : missing(['billing history table']);
     case 'validation':
       return ok(facts.validation);
   }
 }
 
-export const SHARE_PARTS = ['taxes', 'charges', ...CHARGE_TYPES, ...TAX_TYPES] as const;
+export const SHARE_PARTS = [
+  'taxes',
+  'charges',
+  ...CHARGE_TYPES,
+  ...TAX_TYPES,
+] as const;
 export type SharePart = (typeof SHARE_PARTS)[number];
 
-export function billShare(facts: BillFacts, args: { part: SharePart }): Result<{ part: string; amount: number; base: number; percent: number; printedSplit: BillFacts['printedSplit'] }> {
+export function billShare(
+  facts: BillFacts,
+  args: { part: SharePart },
+): Result<{
+  part: string;
+  amount: number;
+  base: number;
+  percent: number;
+  printedSplit: BillFacts['printedSplit'];
+}> {
   const l = facts.level1;
-  if (l.current_bill === null || l.current_bill === 0) return missing(['current bill amount']);
+  if (l.current_bill === null || l.current_bill === 0)
+    return missing(['current bill amount']);
   let amount: number | null;
-  if (args.part === 'taxes') amount = l.total_taxes ?? (l.taxes.length ? sum(l.taxes) : null);
-  else if (args.part === 'charges') amount = l.total_charges ?? (l.charges.length ? sum(l.charges) : null);
+  if (args.part === 'taxes')
+    amount = l.total_taxes ?? (l.taxes.length ? sum(l.taxes) : null);
+  else if (args.part === 'charges')
+    amount = l.total_charges ?? (l.charges.length ? sum(l.charges) : null);
   else {
-    const lines = [...l.charges, ...l.taxes].filter((x) => x.type === args.part);
+    const lines = [...l.charges, ...l.taxes].filter(
+      (x) => x.type === args.part,
+    );
     amount = lines.length ? sum(lines) : null;
   }
   if (amount === null) return missing([`${args.part} amount`]);
   return ok(
-    { part: args.part, amount, base: l.current_bill, percent: r2((amount / l.current_bill) * 100), printedSplit: facts.printedSplit },
+    {
+      part: args.part,
+      amount,
+      base: l.current_bill,
+      percent: r2((amount / l.current_bill) * 100),
+      printedSplit: facts.printedSplit,
+    },
     ['level1'],
     ['percentage of the current bill (excludes arrears)'],
   );
 }
 
-export function estimateBillForUnits(facts: BillFacts, args: { units: number }): Result<{
+export function estimateBillForUnits(
+  facts: BillFacts,
+  args: { units: number },
+): Result<{
   units: number;
   estimate: number;
   fixedPart: number;
@@ -116,12 +174,18 @@ export function estimateBillForUnits(facts: BillFacts, args: { units: number }):
   perUnitRate: number;
 }> {
   const l = facts.level1;
-  if (!l.units_consumed || l.units_consumed <= 0) return missing(['units consumed this month']);
+  if (!l.units_consumed || l.units_consumed <= 0)
+    return missing(['units consumed this month']);
   const charges = l.charges.length ? sum(l.charges) : l.total_charges;
-  if (charges === null || l.current_bill === null) return missing(['charges and current bill']);
-  const fixed = sum(l.charges.filter((c) => c.type === 'fixed' || c.type === 'meter_rent'));
+  if (charges === null || l.current_bill === null)
+    return missing(['charges and current bill']);
+  const fixed = sum(
+    l.charges.filter((c) => c.type === 'fixed' || c.type === 'meter_rent'),
+  );
   const variable = r2(charges - fixed);
-  const taxes = l.total_taxes ?? (l.taxes.length ? sum(l.taxes) : r2(l.current_bill - charges));
+  const taxes =
+    l.total_taxes ??
+    (l.taxes.length ? sum(l.taxes) : r2(l.current_bill - charges));
   const taxRatio = charges !== 0 ? taxes / charges : 0;
   const perUnit = variable / l.units_consumed;
   const newCharges = fixed + perUnit * args.units;
@@ -137,30 +201,48 @@ export function estimateBillForUnits(facts: BillFacts, args: { units: number }):
     },
     ['level1.charges', 'level1.total_taxes', 'level1.units_consumed'],
     [
-      'ESTIMATE using this bill\'s own rates: fixed charges stay the same, unit-based charges scale with units, taxes keep the same share of charges',
+      "ESTIMATE using this bill's own rates: fixed charges stay the same, unit-based charges scale with units, taxes keep the same share of charges",
       'excludes arrears and late surcharges; slab or tariff changes are not modelled',
-      ...(l.charges.length ? [] : ['no itemised charges printed, so all charges are treated as unit-based']),
+      ...(l.charges.length
+        ? []
+        : [
+            'no itemised charges printed, so all charges are treated as unit-based',
+          ]),
     ],
   );
 }
 
-export function annualSetAside(facts: BillFacts): Result<{ monthly: number; monthsUsed: string[]; method: string }> {
+export function annualSetAside(
+  facts: BillFacts,
+): Result<{ monthly: number; monthsUsed: string[]; method: string }> {
   const billed = series(facts, 'billed', true).slice(-12);
   const current = facts.level1.bill_month;
-  if (current && facts.level1.current_bill !== null && !billed.some((p) => p.month === current)) {
+  if (
+    current &&
+    facts.level1.current_bill !== null &&
+    !billed.some((p) => p.month === current)
+  ) {
     billed.push({ month: current, value: facts.level1.current_bill });
   }
   const window = billed.slice(-12);
   if (window.length >= 3) {
     const mean = r2(window.reduce((s, p) => s + p.value, 0) / window.length);
     return ok(
-      { monthly: mean, monthsUsed: window.map((p) => p.month), method: `average billed amount over ${window.length} months` },
+      {
+        monthly: mean,
+        monthsUsed: window.map((p) => p.month),
+        method: `average billed amount over ${window.length} months`,
+      },
       ['history.billed', 'level1.current_bill'],
       ['ESTIMATE based on past bills; future tariffs may differ'],
     );
   }
   const units = series(facts, 'units', true).slice(-12);
-  if (facts.level1.current_bill !== null && units.length >= 3 && facts.level1.units_consumed) {
+  if (
+    facts.level1.current_bill !== null &&
+    units.length >= 3 &&
+    facts.level1.units_consumed
+  ) {
     const meanUnits = units.reduce((s, p) => s + p.value, 0) / units.length;
     const est = estimateBillForUnits(facts, { units: meanUnits });
     if (est.available) {
@@ -171,13 +253,19 @@ export function annualSetAside(facts: BillFacts): Result<{ monthly: number; mont
           method: `bill estimate for the average of ${units.length} months of units (${r2(meanUnits)} units) at this bill's rates`,
         },
         ['history.units', 'level1'],
-        ['ESTIMATE: past bill amounts are not printed, so the average usage is priced at this bill\'s rates'],
+        [
+          "ESTIMATE: past bill amounts are not printed, so the average usage is priced at this bill's rates",
+        ],
       );
     }
   }
   if (facts.level1.current_bill === null) return missing(['bill amounts']);
   return ok(
-    { monthly: facts.level1.current_bill, monthsUsed: current ? [current] : [], method: 'current bill only' },
+    {
+      monthly: facts.level1.current_bill,
+      monthsUsed: current ? [current] : [],
+      method: 'current bill only',
+    },
     ['level1.current_bill'],
     ['ESTIMATE: history amounts are not printed, so only this month is used'],
   );

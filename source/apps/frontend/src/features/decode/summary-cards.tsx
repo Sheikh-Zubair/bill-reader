@@ -1,17 +1,35 @@
 import type { BillFacts } from '@bill-reader/contracts';
 import { AlertIcon } from '../../components/icons';
 import { Badge, Card, Tip, cn } from '../../components/ui';
-import { daysUntil, formatDate, formatNumber, formatPkr, NOT_SHOWN } from '../../lib/format';
+import {
+  daysUntil,
+  formatDate,
+  formatNumber,
+  formatPkr,
+  NOT_SHOWN,
+} from '../../lib/format';
 
-export function VerifyBadge({ field, facts }: { field: string; facts: BillFacts }) {
+export function VerifyBadge({
+  field,
+  facts,
+}: {
+  field: string;
+  facts: BillFacts;
+}) {
   if (!facts.validation.flaggedFields.includes(field)) return null;
   const reasons = facts.validation.checks
     .filter((c) => c.status === 'fail' && c.fields.includes(field))
     .map((c) => c.detail)
     .join(' ');
   return (
-    <Tip content={`These printed numbers do not agree: ${reasons} Please check this value on the bill.`}>
-      <button type="button" className="inline-flex" aria-label={`Verify ${field.replace(/_/g, ' ')}: ${reasons}`}>
+    <Tip
+      content={`These printed numbers do not agree: ${reasons} Please check this value on the bill.`}
+    >
+      <button
+        type="button"
+        className="inline-flex"
+        aria-label={`Verify ${field.replace(/_/g, ' ')}: ${reasons}`}
+      >
         <Badge tone="warn">
           <AlertIcon width={12} height={12} /> Verify
         </Badge>
@@ -39,9 +57,16 @@ function Stat({
 }) {
   const missing = value === NOT_SHOWN;
   return (
-    <Card className={cn('flex flex-col justify-between gap-3 p-5 animate-rise', className)}>
+    <Card
+      className={cn(
+        'flex flex-col justify-between gap-3 p-5 animate-rise',
+        className,
+      )}
+    >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-medium uppercase tracking-wider text-muted">{label}</span>
+        <span className="text-xs font-medium uppercase tracking-wider text-muted">
+          {label}
+        </span>
         {field && <VerifyBadge field={field} facts={facts} />}
       </div>
       <div>
@@ -93,7 +118,9 @@ export function SummaryCards({ facts }: { facts: BillFacts }) {
         label="After due date"
         value={formatPkr(l.payable_after_due_date)}
         sub={
-          l.payable_after_due_date !== null && l.payable_within_due_date !== null && l.payable_within_due_date > 0
+          l.payable_after_due_date !== null &&
+          l.payable_within_due_date !== null &&
+          l.payable_within_due_date > 0
             ? `${formatPkr(l.payable_after_due_date - l.payable_within_due_date)} more if late`
             : undefined
         }
@@ -120,11 +147,20 @@ export function SummaryCards({ facts }: { facts: BillFacts }) {
         className="sm:col-span-2"
         label="Taxes"
         value={formatPkr(l.total_taxes)}
-        sub={facts.printedSplit ? `${facts.printedSplit.taxPct}% of the bill (printed)` : undefined}
+        sub={
+          facts.printedSplit
+            ? `${facts.printedSplit.taxPct}% of the bill (printed)`
+            : undefined
+        }
         field="total_taxes"
         facts={facts}
       />
-      <Stat className="sm:col-span-2" label="Tariff" value={l.tariff ?? NOT_SHOWN} facts={facts} />
+      <Stat
+        className="sm:col-span-2"
+        label="Tariff"
+        value={l.tariff ?? NOT_SHOWN}
+        facts={facts}
+      />
       <Stat
         className="sm:col-span-2"
         label="Sanctioned load"

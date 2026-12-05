@@ -89,7 +89,9 @@ export const batchRunSchema = z.object({
   finishedAt: z.string().nullable(),
   bills: z.array(batchBillSchema),
   questionsPerBill: z.number().int().nonnegative(),
-  outputs: z.object({ level1Csv: z.string(), level2Csv: z.string() }).nullable(),
+  outputs: z
+    .object({ level1Csv: z.string(), level2Csv: z.string() })
+    .nullable(),
   error: errorEnvelopeSchema.shape.error.nullable(),
 });
 export type BatchRun = z.infer<typeof batchRunSchema>;

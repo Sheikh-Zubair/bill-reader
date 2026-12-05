@@ -10,11 +10,22 @@ export type FieldResult = {
   uncertainSkipped: string[];
 };
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const same = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b);
 
 /** Field-by-field comparison of an extraction against a hand-verified reference. */
-export function compareLevel1(actual: Level1, expected: Level1, uncertain: string[] = []): FieldResult {
-  const r: FieldResult = { correct: [], mismatches: [], invented: [], missing: [], uncertainSkipped: [] };
+export function compareLevel1(
+  actual: Level1,
+  expected: Level1,
+  uncertain: string[] = [],
+): FieldResult {
+  const r: FieldResult = {
+    correct: [],
+    mismatches: [],
+    invented: [],
+    missing: [],
+    uncertainSkipped: [],
+  };
   for (const key of LEVEL1_KEYS) {
     const a = actual[key];
     const e = expected[key];

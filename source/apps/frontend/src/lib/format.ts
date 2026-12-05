@@ -1,8 +1,24 @@
 export const NOT_SHOWN = 'Not shown on bill';
 
-const money = new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const money = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
 const integer = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 
 /** "PKR 3,430.24"; credits keep a minus sign and a "CR" marker. */
 export function formatPkr(value: number | null | undefined): string {
@@ -11,7 +27,10 @@ export function formatPkr(value: number | null | undefined): string {
   return value < 0 ? `−${text} CR` : text;
 }
 
-export function formatNumber(value: number | null | undefined, unit = ''): string {
+export function formatNumber(
+  value: number | null | undefined,
+  unit = '',
+): string {
   if (value === null || value === undefined) return NOT_SHOWN;
   return `${integer.format(value)}${unit ? ` ${unit}` : ''}`;
 }
@@ -49,5 +68,8 @@ export function humanize(type: string): string {
     municipal_tax: 'Municipal tax',
     other_tax: 'Other tax',
   };
-  return special[type] ?? type.charAt(0).toUpperCase() + type.slice(1).replace(/_/g, ' ');
+  return (
+    special[type] ??
+    type.charAt(0).toUpperCase() + type.slice(1).replace(/_/g, ' ')
+  );
 }

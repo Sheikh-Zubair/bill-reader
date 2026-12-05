@@ -1,13 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BillFacts, Provider } from '@bill-reader/contracts';
-import { SCALAR_FIELDS, transcriptionSchema, type Transcription } from '../src/extraction/transcription.schema';
+import {
+  SCALAR_FIELDS,
+  transcriptionSchema,
+  type Transcription,
+} from '../src/extraction/transcription.schema';
 import { toFacts } from '../src/extraction/to-facts';
 import { buildReport, validateFacts } from '../src/extraction/validators';
 
 export const FIXTURES = join(__dirname, 'fixtures');
 
-type FieldOverrides = Partial<Record<(typeof SCALAR_FIELDS)[number], string | null>>;
+type FieldOverrides = Partial<
+  Record<(typeof SCALAR_FIELDS)[number], string | null>
+>;
 
 /** Transcription with every field empty, plus printed values given as `field: raw`. */
 export function makeTranscription(
@@ -39,12 +45,17 @@ export function makeTranscription(
 }
 
 export function loadFakeTranscription(billId: string): Transcription {
-  const json = JSON.parse(readFileSync(join(FIXTURES, 'fake-ai', `${billId}.json`), 'utf8'));
+  const json = JSON.parse(
+    readFileSync(join(FIXTURES, 'fake-ai', `${billId}.json`), 'utf8'),
+  );
   return transcriptionSchema.parse(json.transcription);
 }
 
 /** Full BillFacts for a training bill, built from its recorded transcription. */
-export function factsFor(billId: string, provider: Provider | null = null): BillFacts {
+export function factsFor(
+  billId: string,
+  provider: Provider | null = null,
+): BillFacts {
   const base = toFacts(loadFakeTranscription(billId), {
     billId,
     imageSha256: '0'.repeat(64),
@@ -56,7 +67,13 @@ export function factsFor(billId: string, provider: Provider | null = null): Bill
 export function loadReference(billId: string): {
   level1: BillFacts['level1'];
   uncertain: string[];
-  answers: { question: string; mustInclude?: string[]; mustIncludeAny?: string[] }[];
+  answers: {
+    question: string;
+    mustInclude?: string[];
+    mustIncludeAny?: string[];
+  }[];
 } {
-  return JSON.parse(readFileSync(join(FIXTURES, 'references', `${billId}.json`), 'utf8'));
+  return JSON.parse(
+    readFileSync(join(FIXTURES, 'references', `${billId}.json`), 'utf8'),
+  );
 }

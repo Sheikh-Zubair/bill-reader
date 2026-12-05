@@ -17,15 +17,23 @@ class CliModule {}
 const print = (line: string) => process.stdout.write(`${line}\n`);
 
 /** `generate` (contracts/cli.md) and `eval`. Returns the process exit code. */
-export async function runCli(command: 'generate' | 'eval', argv: string[]): Promise<number> {
-  const app = await NestFactory.createApplicationContext(CliModule, { logger: ['warn', 'error'] });
+export async function runCli(
+  command: 'generate' | 'eval',
+  argv: string[],
+): Promise<number> {
+  const app = await NestFactory.createApplicationContext(CliModule, {
+    logger: ['warn', 'error'],
+  });
   try {
     if (command === 'eval') {
       const { values } = parseArgs({
         args: argv,
         options: {
           bills: { type: 'string', default: '../docs/train/bills' },
-          references: { type: 'string', default: 'apps/backend/test/fixtures/references' },
+          references: {
+            type: 'string',
+            default: 'apps/backend/test/fixtures/references',
+          },
           answers: { type: 'boolean', default: false },
           out: { type: 'string', default: '.cache/eval-report.json' },
         },
@@ -54,7 +62,9 @@ export async function runCli(command: 'generate' | 'eval', argv: string[]): Prom
         concurrency: { type: 'string' },
       },
     });
-    const concurrency = values.concurrency ? Math.max(1, Math.min(16, Number(values.concurrency) || 1)) : undefined;
+    const concurrency = values.concurrency
+      ? Math.max(1, Math.min(16, Number(values.concurrency) || 1))
+      : undefined;
     const job = app.get(BatchService).createJob(
       {
         billsDir: resolve(values.bills),
@@ -77,7 +87,9 @@ export async function runCli(command: 'generate' | 'eval', argv: string[]): Prom
     print(`Wrote ${run.outputs?.level1Csv}\nWrote ${run.outputs?.level2Csv}`);
     return failedBills || job.answerFailures ? 1 : 0;
   } catch (err) {
-    print(`Error: ${err instanceof AppError ? err.message : (err as Error).message}`);
+    print(
+      `Error: ${err instanceof AppError ? err.message : (err as Error).message}`,
+    );
     return 2;
   } finally {
     await app.close();

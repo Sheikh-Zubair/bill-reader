@@ -82,18 +82,24 @@ export class LlmVisionReader implements VisionReader {
     try {
       const model = await this.getModel();
       const structured = model.withStructuredOutput(schema, { name });
+      const imageBlock = (buf: Buffer) => ({
+        type: 'image_url' as const,
+        image_url: {
+          url: `data:${image.mimeType};base64,${buf.toString('base64')}`,
+          detail: 'high' as const,
+        },
+      });
+      const tileNote = image.tiles.length
+        ? `\n\nThe first image is the whole bill. The next ${image.tiles.length} images are overlapping zoomed sections of the same bill (left to right, top to bottom). Use them to read small print and exact digits; never count a value twice.`
+        : '';
       return await structured.invoke(
         [
           new SystemMessage(EXTRACTION_SYSTEM_PROMPT),
           new HumanMessage({
             content: [
-              { type: 'text', text: prompt },
-              {
-                type: 'image_url',
-                image_url: {
-                  url: `data:${image.mimeType};base64,${image.data.toString('base64')}`,
-                },
-              },
+              { type: 'text', text: prompt + tileNote },
+              imageBlock(image.data),
+              ...image.tiles.map(imageBlock),
             ],
           }),
         ],

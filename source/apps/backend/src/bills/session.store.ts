@@ -18,7 +18,10 @@ export class SessionStore {
   private readonly sessions = new Map<string, BillSession>();
   now: () => number = Date.now;
 
-  constructor(@Inject(APP_CONFIG) private readonly config: Pick<AppConfig, 'sessionTtlMs' | 'sessionMax'>) {}
+  constructor(
+    @Inject(APP_CONFIG)
+    private readonly config: Pick<AppConfig, 'sessionTtlMs' | 'sessionMax'>,
+  ) {}
 
   newId(): string {
     return randomUUID();
@@ -31,7 +34,13 @@ export class SessionStore {
       this.sessions.delete(oldest);
     }
     const createdAt = this.now();
-    const session = { id, createdAt, expiresAt: createdAt + this.config.sessionTtlMs, facts, threadId: randomUUID() };
+    const session = {
+      id,
+      createdAt,
+      expiresAt: createdAt + this.config.sessionTtlMs,
+      facts,
+      threadId: randomUUID(),
+    };
     this.sessions.set(id, session);
     return session;
   }
@@ -51,6 +60,7 @@ export class SessionStore {
 
   private prune(): void {
     const now = this.now();
-    for (const [id, s] of this.sessions) if (s.expiresAt <= now) this.sessions.delete(id);
+    for (const [id, s] of this.sessions)
+      if (s.expiresAt <= now) this.sessions.delete(id);
   }
 }

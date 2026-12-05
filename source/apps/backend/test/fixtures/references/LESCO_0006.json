@@ -12,7 +12,12 @@
     "previous_reading": 22238,
     "current_reading": 22303,
     "units_consumed": 65,
-    "charges": [{ "type": "energy", "amount": 3777.49 }],
+    "charges": [
+      {
+        "type": "energy",
+        "amount": 3777.49
+      }
+    ],
     "total_charges": 3777.49,
     "taxes": [],
     "total_taxes": 1723.51,

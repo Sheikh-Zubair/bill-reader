@@ -1,9 +1,16 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 import { billFactsSchema, type BillFacts } from '@bill-reader/contracts';
 
-const short = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+const short = (s: string) =>
+  createHash('sha256').update(s).digest('hex').slice(0, 16);
 
 /** On-disk cache of non-identifying facts and answers keyed by image SHA-256. Never stores images. */
 export class ResultCache {
@@ -28,7 +35,9 @@ export class ResultCache {
   }
 
   getFacts(sha: string): BillFacts | null {
-    const parsed = billFactsSchema.safeParse(this.read(this.path('extractions', sha)));
+    const parsed = billFactsSchema.safeParse(
+      this.read(this.path('extractions', sha)),
+    );
     return parsed.success ? parsed.data : null;
   }
 
@@ -37,12 +46,22 @@ export class ResultCache {
   }
 
   getAnswer(sha: string, questionId: string, question: string): string | null {
-    const v = this.read(this.path('answers', `${sha}-${questionId}-${short(question)}`)) as { answer?: unknown } | null;
+    const v = this.read(
+      this.path('answers', `${sha}-${questionId}-${short(question)}`),
+    ) as { answer?: unknown } | null;
     return typeof v?.answer === 'string' ? v.answer : null;
   }
 
-  setAnswer(sha: string, questionId: string, question: string, answer: string): void {
-    this.write(this.path('answers', `${sha}-${questionId}-${short(question)}`), { answer });
+  setAnswer(
+    sha: string,
+    questionId: string,
+    question: string,
+    answer: string,
+  ): void {
+    this.write(
+      this.path('answers', `${sha}-${questionId}-${short(question)}`),
+      { answer },
+    );
   }
 
   clear(): void {

@@ -10,7 +10,10 @@ export class ZodValidationPipe<T> implements PipeTransform<unknown, T> {
     if (!result.success) {
       const issue = result.error.issues[0];
       const where = issue?.path.join('.') || 'body';
-      throw new AppError('VALIDATION_FAILED', `Invalid ${where}: ${issue?.message ?? 'bad input'}`);
+      throw new AppError(
+        'VALIDATION_FAILED',
+        `Invalid ${where}: ${issue?.message ?? 'bad input'}`,
+      );
     }
     return result.data;
   }

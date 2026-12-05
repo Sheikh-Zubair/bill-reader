@@ -8,7 +8,11 @@ export function billFile(relPath: string): Buffer {
   return readFileSync(resolve(REPO_ROOT, relPath));
 }
 
-export async function upload(data: Buffer, name: string, type: string): Promise<Response> {
+export async function upload(
+  data: Buffer,
+  name: string,
+  type: string,
+): Promise<Response> {
   const form = new FormData();
   form.append('file', new Blob([new Uint8Array(data)], { type }), name);
   return fetch(`${API}/bills`, { method: 'POST', body: form });

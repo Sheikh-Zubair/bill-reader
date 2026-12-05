@@ -8,35 +8,97 @@ export type PreparedImage = {
   sha256: string;
   width: number;
   height: number;
+  /** Overlapping zoomed crops (row by row); providers downscale full pages, so small print needs these. */
+  tiles: Buffer[];
 };
 
 const MIN_SIDE = 300;
 const MAX_SIDE = 2400;
+const TILE_FROM = 1000;
+const OVERLAP = 0.08;
 
 export function sha256(buf: Buffer): string {
   return createHash('sha256').update(buf).digest('hex');
 }
 
+async function makeTiles(
+  data: Buffer,
+  width: number,
+  height: number,
+): Promise<Buffer[]> {
+  if (Math.min(width, height) < TILE_FROM) return [];
+  const cols = 2;
+  const rows = height > width * 1.2 ? 3 : 2;
+  const tileW = Math.min(width, Math.ceil((width / cols) * (1 + OVERLAP)));
+  const tileH = Math.min(height, Math.ceil((height / rows) * (1 + OVERLAP)));
+  const tiles: Buffer[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const left = Math.min(
+        width - tileW,
+        Math.round((c * width) / cols - (c ? tileW * OVERLAP : 0)),
+      );
+      const top = Math.min(
+        height - tileH,
+        Math.round((r * height) / rows - (r ? tileH * OVERLAP : 0)),
+      );
+      tiles.push(
+        await sharp(data)
+          .extract({
+            left: Math.max(0, left),
+            top: Math.max(0, top),
+            width: tileW,
+            height: tileH,
+          })
+          .jpeg({ quality: 90 })
+          .toBuffer(),
+      );
+    }
+  }
+  return tiles;
+}
+
 /** Validates the real image format, fixes EXIF rotation and downsizes for the model. */
 export async function prepareImage(input: Buffer): Promise<PreparedImage> {
-  if (input.length === 0) throw new AppError('UNREADABLE_IMAGE', 'The file is empty.');
+  if (input.length === 0)
+    throw new AppError('UNREADABLE_IMAGE', 'The file is empty.');
   let meta: Metadata;
   try {
     meta = await sharp(input).metadata();
   } catch {
     throw new AppError('UNREADABLE_IMAGE');
   }
-  if (meta.format !== 'png' && meta.format !== 'jpeg') throw new AppError('INVALID_FILE_TYPE');
-  if (!meta.width || !meta.height || Math.min(meta.width, meta.height) < MIN_SIDE) {
-    throw new AppError('UNREADABLE_IMAGE', 'The image is too small to read. Use a larger scan or photo.');
+  if (meta.format !== 'png' && meta.format !== 'jpeg')
+    throw new AppError('INVALID_FILE_TYPE');
+  if (
+    !meta.width ||
+    !meta.height ||
+    Math.min(meta.width, meta.height) < MIN_SIDE
+  ) {
+    throw new AppError(
+      'UNREADABLE_IMAGE',
+      'The image is too small to read. Use a larger scan or photo.',
+    );
   }
   try {
     const { data, info } = await sharp(input)
       .rotate()
-      .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true })
+      .resize({
+        width: MAX_SIDE,
+        height: MAX_SIDE,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
       .jpeg({ quality: 90 })
       .toBuffer({ resolveWithObject: true });
-    return { data, mimeType: 'image/jpeg', sha256: sha256(input), width: info.width, height: info.height };
+    return {
+      data,
+      mimeType: 'image/jpeg',
+      sha256: sha256(input),
+      width: info.width,
+      height: info.height,
+      tiles: await makeTiles(data, info.width, info.height),
+    };
   } catch {
     throw new AppError('UNREADABLE_IMAGE');
   }

@@ -43,16 +43,32 @@ export class BillsController {
   @Post()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseInterceptors(
-    FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MULTER_MAX_BYTES, files: 1 } }),
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: MULTER_MAX_BYTES, files: 1 },
+    }),
   )
-  async upload(@UploadedFile() file?: Express.Multer.File): Promise<BillSessionResponse> {
-    if (!file) throw new AppError('VALIDATION_FAILED', 'Attach a bill image in the "file" field.');
-    if (!ALLOWED_MIME.has(file.mimetype)) throw new AppError('INVALID_FILE_TYPE');
+  async upload(
+    @UploadedFile() file?: Express.Multer.File,
+  ): Promise<BillSessionResponse> {
+    if (!file)
+      throw new AppError(
+        'VALIDATION_FAILED',
+        'Attach a bill image in the "file" field.',
+      );
+    if (!ALLOWED_MIME.has(file.mimetype))
+      throw new AppError('INVALID_FILE_TYPE');
     if (file.size > this.config.maxUploadBytes) {
-      throw new AppError('FILE_TOO_LARGE', `The file is too large. The limit is ${this.limitMb()} MB.`);
+      throw new AppError(
+        'FILE_TOO_LARGE',
+        `The file is too large. The limit is ${this.limitMb()} MB.`,
+      );
     }
     const id = this.sessions.newId();
-    const facts = await this.extraction.extract(file.buffer, { billId: id, fileName: file.originalname });
+    const facts = await this.extraction.extract(file.buffer, {
+      billId: id,
+      fileName: file.originalname,
+    });
     this.sessions.save(id, facts);
     return { sessionId: id, imageSha256: facts.imageSha256, facts };
   }

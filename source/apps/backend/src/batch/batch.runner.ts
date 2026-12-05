@@ -17,12 +17,24 @@ import { createLimiter } from './limiter';
 import type { ResultCache } from './result-cache';
 
 export type BatchDeps = {
-  extract(image: Buffer, opts: { billId: string; fileName: string }): Promise<BillFacts>;
-  answer(facts: BillFacts, question: string, threadId: string): Promise<{ answer: string }>;
+  extract(
+    image: Buffer,
+    opts: { billId: string; fileName: string },
+  ): Promise<BillFacts>;
+  answer(
+    facts: BillFacts,
+    question: string,
+    threadId: string,
+  ): Promise<{ answer: string }>;
   forget(threadId: string): Promise<void>;
 };
 
-export type BatchPaths = { billsDir: string; templatesDir: string; outDir: string; fresh: boolean };
+export type BatchPaths = {
+  billsDir: string;
+  templatesDir: string;
+  outDir: string;
+  fresh: boolean;
+};
 
 export type BatchEvent =
   | { type: 'progress'; data: BatchBill }
@@ -39,7 +51,11 @@ function unreadableAnswer(billId: string, reason: string): string {
 
 function requireColumns(table: CsvTable, needed: string[], file: string): void {
   const missing = needed.filter((c) => !table.columns.includes(c));
-  if (missing.length) throw new AppError('VALIDATION_FAILED', `${file} is missing column(s): ${missing.join(', ')}`);
+  if (missing.length)
+    throw new AppError(
+      'VALIDATION_FAILED',
+      `${file} is missing column(s): ${missing.join(', ')}`,
+    );
 }
 
 /** One batch run over a folder of bills and the two CSV templates. */
@@ -93,7 +109,10 @@ export class BatchRunJob {
   private update(bill: BatchBill, patch: Partial<BatchBill>): void {
     Object.assign(bill, patch);
     this.events.next({ type: 'progress', data: { ...bill } });
-    if (patch.status) this.log(`${bill.billId}: ${bill.status}${bill.error ? ` (${bill.error})` : ''}`);
+    if (patch.status)
+      this.log(
+        `${bill.billId}: ${bill.status}${bill.error ? ` (${bill.error})` : ''}`,
+      );
   }
 
   private async execute(): Promise<void> {
@@ -101,7 +120,10 @@ export class BatchRunJob {
     const l1Path = join(templatesDir, 'level1.csv');
     const l2Path = join(templatesDir, 'level2.csv');
     if (!existsSync(l1Path) || !existsSync(l2Path)) {
-      throw new AppError('INVALID_PATH', 'Templates folder must contain level1.csv and level2.csv.');
+      throw new AppError(
+        'INVALID_PATH',
+        'Templates folder must contain level1.csv and level2.csv.',
+      );
     }
     const level1 = readCsv(l1Path);
     const level2 = readCsv(l2Path);
@@ -111,15 +133,32 @@ export class BatchRunJob {
 
     const images = new Map<string, string>();
     for (const file of readdirSync(billsDir)) {
-      if (IMAGE_EXT.has(extname(file).toLowerCase())) images.set(file.slice(0, -extname(file).length), file);
+      if (IMAGE_EXT.has(extname(file).toLowerCase()))
+        images.set(file.slice(0, -extname(file).length), file);
     }
-    const billIds = [...new Set([...level1.rows, ...level2.rows].map((r) => r['bill_id']))];
-    for (const id of images.keys()) if (!billIds.includes(id)) this.log(`warning: ${images.get(id)} is not in the templates; skipped`);
+    const billIds = [
+      ...new Set([...level1.rows, ...level2.rows].map((r) => r['bill_id'])),
+    ];
+    for (const id of images.keys())
+      if (!billIds.includes(id))
+        this.log(`warning: ${images.get(id)} is not in the templates; skipped`);
 
     const questionsByBill = new Map<string, Record<string, string>[]>();
-    for (const row of level2.rows) questionsByBill.set(row['bill_id'], [...(questionsByBill.get(row['bill_id']) ?? []), row]);
-    this.state.questionsPerBill = Math.max(0, ...[...questionsByBill.values()].map((q) => q.length));
-    this.state.bills = billIds.map((billId) => ({ billId, status: 'pending', answered: 0, error: null }));
+    for (const row of level2.rows)
+      questionsByBill.set(row['bill_id'], [
+        ...(questionsByBill.get(row['bill_id']) ?? []),
+        row,
+      ]);
+    this.state.questionsPerBill = Math.max(
+      0,
+      ...[...questionsByBill.values()].map((q) => q.length),
+    );
+    this.state.bills = billIds.map((billId) => ({
+      billId,
+      status: 'pending',
+      answered: 0,
+      error: null,
+    }));
 
     const limit = createLimiter(this.concurrency);
     const factsByBill = new Map<string, BillFacts | null>();
@@ -140,10 +179,16 @@ export class BatchRunJob {
           } else {
             this.update(bill, { status: 'extracting' });
             try {
-              facts = await limit(() => this.deps.extract(buffer, { billId: bill.billId, fileName: file }));
+              facts = await limit(() =>
+                this.deps.extract(buffer, {
+                  billId: bill.billId,
+                  fileName: file,
+                }),
+              );
               this.cache.setFacts(sha, facts);
             } catch (err) {
-              const e = err instanceof AppError ? err : new AppError('INTERNAL');
+              const e =
+                err instanceof AppError ? err : new AppError('INTERNAL');
               reason = e.message.replace(/\.$/, '');
               this.update(bill, { error: e.code });
             }
@@ -154,7 +199,8 @@ export class BatchRunJob {
         factsByBill.set(bill.billId, facts);
 
         if (!facts) {
-          for (const row of questions) row['answer'] = unreadableAnswer(bill.billId, reason);
+          for (const row of questions)
+            row['answer'] = unreadableAnswer(bill.billId, reason);
           this.update(bill, { status: 'failed', answered: questions.length });
           return;
         }
@@ -167,7 +213,9 @@ export class BatchRunJob {
             if (!answer) {
               const thread = `batch-${this.id}-${bill.billId}-${qid}`;
               try {
-                answer = (await limit(() => this.deps.answer(facts!, question, thread))).answer;
+                answer = (
+                  await limit(() => this.deps.answer(facts!, question, thread))
+                ).answer;
                 this.cache.setAnswer(sha, qid, question, answer);
               } catch (err) {
                 const code = err instanceof AppError ? err.code : 'INTERNAL';
@@ -186,7 +234,9 @@ export class BatchRunJob {
     );
 
     for (const row of level1.rows) {
-      row['json'] = serializeLevel1(factsByBill.get(row['bill_id'])?.level1 ?? emptyLevel1());
+      row['json'] = serializeLevel1(
+        factsByBill.get(row['bill_id'])?.level1 ?? emptyLevel1(),
+      );
     }
     const level1Csv = join(outDir, 'level1.csv');
     const level2Csv = join(outDir, 'level2.csv');

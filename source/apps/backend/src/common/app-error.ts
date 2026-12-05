@@ -28,10 +28,13 @@ const DEFAULT_MESSAGE: Record<ErrorCode, string> = {
   AI_NOT_CONFIGURED:
     'The AI service is not configured. Set the provider and API key in .env (see README).',
   AI_AUTH_FAILED: 'The AI service rejected the API key. Check the key in .env.',
-  AI_RATE_LIMITED: 'The AI service is busy (rate limit). Please try again shortly.',
+  AI_RATE_LIMITED:
+    'The AI service is busy (rate limit). Please try again shortly.',
   AI_TIMEOUT: 'The AI model took too long to respond. Please try again.',
-  AI_BAD_OUTPUT: 'The AI model returned an unusable response. Please try again.',
-  SESSION_NOT_FOUND: 'This bill is no longer available. Please upload it again.',
+  AI_BAD_OUTPUT:
+    'The AI model returned an unusable response. Please try again.',
+  SESSION_NOT_FOUND:
+    'This bill is no longer available. Please upload it again.',
   VALIDATION_FAILED: 'The request is invalid.',
   INVALID_PATH: 'The folder is outside the allowed location or does not exist.',
   BATCH_BUSY: 'A batch run is already in progress.',

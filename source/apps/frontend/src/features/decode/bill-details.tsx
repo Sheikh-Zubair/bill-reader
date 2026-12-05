@@ -46,7 +46,9 @@ function LinesTable({
             {lines.map((line, i) => (
               <tr key={i} className="border-b border-line/60">
                 <td className="py-2">{humanize(line.type)}</td>
-                <td className={`tabular py-2 text-right ${line.amount < 0 ? 'text-good' : ''}`}>
+                <td
+                  className={`tabular py-2 text-right ${line.amount < 0 ? 'text-good' : ''}`}
+                >
                   {formatPkr(line.amount)}
                 </td>
               </tr>
@@ -56,10 +58,15 @@ function LinesTable({
       )}
       <div className="mt-3 flex items-center justify-between text-sm">
         <span className="font-medium">Printed total</span>
-        <span className="tabular font-medium">{total === null ? 'No subtotal printed' : formatPkr(total)}</span>
+        <span className="tabular font-medium">
+          {total === null ? 'No subtotal printed' : formatPkr(total)}
+        </span>
       </div>
       {lines.length > 1 && total !== null && Math.abs(sum - total) > 1 && (
-        <p className="mt-1 text-xs text-warn">Lines add up to {formatPkr(sum)}, which differs from the printed total.</p>
+        <p className="mt-1 text-xs text-warn">
+          Lines add up to {formatPkr(sum)}, which differs from the printed
+          total.
+        </p>
       )}
     </Card>
   );

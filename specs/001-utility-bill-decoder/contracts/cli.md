@@ -10,13 +10,13 @@ npx nx run backend:generate -- \
   [--fresh] [--concurrency 3]
 ```
 
-| Option | Default | Meaning |
-|---|---|---|
-| `--bills` | `../docs/test/bills` | Folder of `<bill_id>.png\|.jpg` images |
-| `--templates` | `../docs/test/csv` | Folder containing `level1.csv` and `level2.csv` templates |
-| `--out` | `../output` | Output folder (created if missing) |
-| `--fresh` | off | Ignore `.cache/` and recompute everything |
-| `--concurrency` | `MODEL_MAX_CONCURRENCY` env | Bills processed in parallel |
+| Option          | Default                     | Meaning                                                   |
+| --------------- | --------------------------- | --------------------------------------------------------- |
+| `--bills`       | `../docs/test/bills`        | Folder of `<bill_id>.png\|.jpg` images                    |
+| `--templates`   | `../docs/test/csv`          | Folder containing `level1.csv` and `level2.csv` templates |
+| `--out`         | `../output`                 | Output folder (created if missing)                        |
+| `--fresh`       | off                         | Ignore `.cache/` and recompute everything                 |
+| `--concurrency` | `MODEL_MAX_CONCURRENCY` env | Bills processed in parallel                               |
 
 Behaviour:
 

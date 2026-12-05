@@ -14,10 +14,25 @@ function setup(level1Rows: string[], level2Rows: string[], images: string[]) {
   const templates = join(dir, 'csv');
   mkdirSync(bills);
   mkdirSync(templates);
-  for (const name of images) writeFileSync(join(bills, name), `image-bytes-${name}`);
-  writeFileSync(join(templates, 'level1.csv'), ['bill_id,json', ...level1Rows].join('\n'));
-  writeFileSync(join(templates, 'level2.csv'), ['bill_id,question_id,question,answer', ...level2Rows].join('\n'));
-  return { dir, paths: { billsDir: bills, templatesDir: templates, outDir: join(dir, 'out'), fresh: false } };
+  for (const name of images)
+    writeFileSync(join(bills, name), `image-bytes-${name}`);
+  writeFileSync(
+    join(templates, 'level1.csv'),
+    ['bill_id,json', ...level1Rows].join('\n'),
+  );
+  writeFileSync(
+    join(templates, 'level2.csv'),
+    ['bill_id,question_id,question,answer', ...level2Rows].join('\n'),
+  );
+  return {
+    dir,
+    paths: {
+      billsDir: bills,
+      templatesDir: templates,
+      outDir: join(dir, 'out'),
+      fresh: false,
+    },
+  };
 }
 
 function fakeDeps(overrides: Partial<BatchDeps> = {}) {
@@ -42,13 +57,23 @@ function fakeDeps(overrides: Partial<BatchDeps> = {}) {
 }
 
 const L1 = ['A,', 'BAD,', 'MISSING,'];
-const L2 = ['A,Q1,"How much, in total?",', 'A,Q2,Second?,', 'BAD,Q1,"How much, in total?",', 'MISSING,Q1,"How much, in total?",'];
+const L2 = [
+  'A,Q1,"How much, in total?",',
+  'A,Q2,Second?,',
+  'BAD,Q1,"How much, in total?",',
+  'MISSING,Q1,"How much, in total?",',
+];
 
 describe('BatchRunJob', () => {
   it('fills every cell, keeps row order and reports failures', async () => {
     const { dir, paths } = setup(L1, L2, ['A.png', 'BAD.jpg', 'EXTRA.png']);
     const { deps, calls } = fakeDeps();
-    const job = new BatchRunJob(deps, new ResultCache(join(dir, '.cache')), paths, 2);
+    const job = new BatchRunJob(
+      deps,
+      new ResultCache(join(dir, '.cache')),
+      paths,
+      2,
+    );
     const logs: string[] = [];
     job.log = (l) => logs.push(l);
     const run = await job.run();
@@ -63,11 +88,14 @@ describe('BatchRunJob', () => {
 
     const l1 = readCsv(join(paths.outDir, 'level1.csv'));
     expect(l1.rows.map((r) => r['bill_id'])).toEqual(['A', 'BAD', 'MISSING']);
-    for (const row of l1.rows) expect(() => level1Schema.parse(JSON.parse(row['json']))).not.toThrow();
+    for (const row of l1.rows)
+      expect(() => level1Schema.parse(JSON.parse(row['json']))).not.toThrow();
     expect(JSON.parse(l1.rows[1]['json']).provider).toBeNull();
 
     const l2 = readCsv(join(paths.outDir, 'level2.csv'));
-    expect(l2.rows.map((r) => [r['bill_id'], r['question_id'], r['question']])).toEqual([
+    expect(
+      l2.rows.map((r) => [r['bill_id'], r['question_id'], r['question']]),
+    ).toEqual([
       ['A', 'Q1', 'How much, in total?'],
       ['A', 'Q2', 'Second?'],
       ['BAD', 'Q1', 'How much, in total?'],
@@ -89,7 +117,12 @@ describe('BatchRunJob', () => {
     expect(run.bills[0].status).toBe('done');
     expect(second.calls).toEqual({ extract: 0, answer: 0, forget: 0 });
     const third = fakeDeps();
-    await new BatchRunJob(third.deps, cache, { ...paths, fresh: true }, 1).run();
+    await new BatchRunJob(
+      third.deps,
+      cache,
+      { ...paths, fresh: true },
+      1,
+    ).run();
     expect(third.calls.extract).toBe(1);
   });
 
@@ -104,24 +137,42 @@ describe('BatchRunJob', () => {
     const job = new BatchRunJob(deps, cache, paths, 1);
     await job.run();
     expect(job.answerFailures).toBe(1);
-    expect(readCsv(join(paths.outDir, 'level2.csv')).rows[0]['answer']).toMatch(/AI_TIMEOUT/);
+    expect(readCsv(join(paths.outDir, 'level2.csv')).rows[0]['answer']).toMatch(
+      /AI_TIMEOUT/,
+    );
     expect(cache.getAnswer('x', 'Q1', 'Q?')).toBeNull();
   });
 
   it('fails the run when a template is missing or malformed', async () => {
     const { dir, paths } = setup(['A,'], ['A,Q1,Q?,'], ['A.png']);
-    writeFileSync(join(paths.templatesDir, 'level2.csv'), 'bill_id,question\nA,Q?\n');
-    const run = await new BatchRunJob(fakeDeps().deps, new ResultCache(join(dir, '.c')), paths, 1).run();
+    writeFileSync(
+      join(paths.templatesDir, 'level2.csv'),
+      'bill_id,question\nA,Q?\n',
+    );
+    const run = await new BatchRunJob(
+      fakeDeps().deps,
+      new ResultCache(join(dir, '.c')),
+      paths,
+      1,
+    ).run();
     expect(run.status).toBe('failed');
     expect(run.error?.message).toMatch(/missing column/);
   });
 
   it('emits progress events and completes the stream', async () => {
     const { dir, paths } = setup(['A,'], ['A,Q1,Q?,'], ['A.png']);
-    const job = new BatchRunJob(fakeDeps().deps, new ResultCache(join(dir, '.c')), paths, 1);
+    const job = new BatchRunJob(
+      fakeDeps().deps,
+      new ResultCache(join(dir, '.c')),
+      paths,
+      1,
+    );
     const types: string[] = [];
     let completed = false;
-    job.events.subscribe({ next: (e) => types.push(e.type), complete: () => (completed = true) });
+    job.events.subscribe({
+      next: (e) => types.push(e.type),
+      complete: () => (completed = true),
+    });
     await job.run();
     expect(types).toContain('progress');
     expect(types.at(-1)).toBe('completed');

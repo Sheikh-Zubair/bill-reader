@@ -23,7 +23,16 @@ Guidance:
 
 /** System prompt = fixed rules + the bill's facts as compact JSON. */
 export function brainSystemPrompt(facts: BillFacts): string {
-  const { level1, history, latePayment, fuelAdjustment, netMetering, printedSplit, monthsBilled, validation } = facts;
+  const {
+    level1,
+    history,
+    latePayment,
+    fuelAdjustment,
+    netMetering,
+    printedSplit,
+    monthsBilled,
+    validation,
+  } = facts;
   const context = {
     level1,
     history,

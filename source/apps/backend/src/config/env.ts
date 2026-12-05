@@ -10,7 +10,9 @@ const PROVIDER_KEY_VAR = {
 const PLACEHOLDER = /^your-.*-here$/;
 
 const envSchema = z.object({
-  MODEL_PROVIDER: z.enum(['anthropic', 'openai', 'google-genai']).default('anthropic'),
+  MODEL_PROVIDER: z
+    .enum(['anthropic', 'openai', 'google-genai'])
+    .default('anthropic'),
   EXTRACTION_MODEL: z.string().min(1).default('claude-sonnet-4-5'),
   ANSWER_MODEL: z.string().min(1).default('claude-haiku-4-5'),
   ANTHROPIC_API_KEY: z.string().optional(),
@@ -58,7 +60,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     modelTimeoutMs: e.MODEL_TIMEOUT_MS,
     maxConcurrency: e.MODEL_MAX_CONCURRENCY,
     port: e.PORT,
-    corsOrigins: e.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
+    corsOrigins: e.CORS_ORIGINS.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
     batchRoot: resolve(e.BATCH_ROOT),
     maxUploadBytes: Math.round(e.MAX_UPLOAD_MB * 1024 * 1024),
     sessionTtlMs: e.SESSION_TTL_MIN * 60_000,

@@ -1,10 +1,17 @@
-import { emptyLevel1, type BillFacts, type CheckId } from '@bill-reader/contracts';
+import {
+  emptyLevel1,
+  type BillFacts,
+  type CheckId,
+} from '@bill-reader/contracts';
 import { factsFor } from '../../test/helpers';
 import { buildReport, validateFacts } from './validators';
 
 type Facts = Omit<BillFacts, 'validation'>;
 
-function facts(level1: Partial<BillFacts['level1']>, extra: Partial<Facts> = {}): Facts {
+function facts(
+  level1: Partial<BillFacts['level1']>,
+  extra: Partial<Facts> = {},
+): Facts {
   return {
     billId: 'x',
     imageSha256: 'a'.repeat(64),
@@ -20,16 +27,21 @@ function facts(level1: Partial<BillFacts['level1']>, extra: Partial<Facts> = {})
   };
 }
 
-const status = (f: Facts, id: CheckId) => validateFacts(f).find((c) => c.id === id)?.status;
+const status = (f: Facts, id: CheckId) =>
+  validateFacts(f).find((c) => c.id === id)?.status;
 
 describe('validateFacts', () => {
   it('passes every applicable check on KESC_0008', () => {
     const checks = validateFacts(factsFor('KESC_0008', 'KE'));
     expect(checks.filter((c) => c.status === 'fail')).toEqual([]);
-    expect(checks.filter((c) => c.status === 'pass').length).toBeGreaterThanOrEqual(7);
+    expect(
+      checks.filter((c) => c.status === 'pass').length,
+    ).toBeGreaterThanOrEqual(7);
   });
 
-  it.each<[CheckId, Partial<BillFacts['level1']>, Partial<BillFacts['level1']>]>([
+  it.each<
+    [CheckId, Partial<BillFacts['level1']>, Partial<BillFacts['level1']>]
+  >([
     [
       'readings_units',
       { previous_reading: 8819, current_reading: 8970, units_consumed: 151 },
@@ -37,12 +49,30 @@ describe('validateFacts', () => {
     ],
     [
       'charges_total',
-      { charges: [{ type: 'fixed', amount: 900 }, { type: 'energy', amount: 100.5 }], total_charges: 1000.5 },
-      { charges: [{ type: 'fixed', amount: 900 }, { type: 'energy', amount: 100.5 }], total_charges: 1900.5 },
+      {
+        charges: [
+          { type: 'fixed', amount: 900 },
+          { type: 'energy', amount: 100.5 },
+        ],
+        total_charges: 1000.5,
+      },
+      {
+        charges: [
+          { type: 'fixed', amount: 900 },
+          { type: 'energy', amount: 100.5 },
+        ],
+        total_charges: 1900.5,
+      },
     ],
     [
       'taxes_total',
-      { taxes: [{ type: 'gst', amount: 520.21 }, { type: 'electricity_duty', amount: 29.41 }], total_taxes: 549.62 },
+      {
+        taxes: [
+          { type: 'gst', amount: 520.21 },
+          { type: 'electricity_duty', amount: 29.41 },
+        ],
+        total_taxes: 549.62,
+      },
       { taxes: [{ type: 'gst', amount: 520.21 }], total_taxes: 5520.21 },
     ],
     [
@@ -62,8 +92,16 @@ describe('validateFacts', () => {
     ],
     [
       'date_order',
-      { reading_date: '2026-04-03', issue_date: '2026-04-07', due_date: '2026-04-21' },
-      { reading_date: '2026-04-03', issue_date: '2026-04-07', due_date: '2026-03-21' },
+      {
+        reading_date: '2026-04-03',
+        issue_date: '2026-04-07',
+        due_date: '2026-04-21',
+      },
+      {
+        reading_date: '2026-04-03',
+        issue_date: '2026-04-07',
+        due_date: '2026-03-21',
+      },
     ],
     [
       'month_vs_reading',
@@ -86,7 +124,17 @@ describe('validateFacts', () => {
   it('applies the meter multiplier', () => {
     const f = facts(
       { previous_reading: 100, current_reading: 110, units_consumed: 400 },
-      { meters: [{ kind: 'single', previous: 100, current: 110, units: 400, multiplier: 40 }] },
+      {
+        meters: [
+          {
+            kind: 'single',
+            previous: 100,
+            current: 110,
+            units: 400,
+            multiplier: 40,
+          },
+        ],
+      },
     );
     expect(status(f, 'readings_units')).toBe('pass');
   });
@@ -98,16 +146,35 @@ describe('validateFacts', () => {
 
   it('skips reading and late checks for net-metered credit bills', () => {
     const f = facts(
-      { previous_reading: 1, current_reading: 2, units_consumed: 500, payable_within_due_date: -54770, payable_after_due_date: null },
-      { netMetering: { isNetMetered: true, indicators: ['NET METERING CONNECTION'] } },
+      {
+        previous_reading: 1,
+        current_reading: 2,
+        units_consumed: 500,
+        payable_within_due_date: -54770,
+        payable_after_due_date: null,
+      },
+      {
+        netMetering: {
+          isNetMetered: true,
+          indicators: ['NET METERING CONNECTION'],
+        },
+      },
     );
     expect(status(f, 'readings_units')).toBe('skipped');
     expect(status(f, 'late_ge_within')).toBe('skipped');
   });
 
   it('flags the fields of failing checks', () => {
-    const report = buildReport(validateFacts(facts({ payable_within_due_date: 3430, payable_after_due_date: 3016 })), true);
-    expect(report.flaggedFields.sort()).toEqual(['payable_after_due_date', 'payable_within_due_date']);
+    const report = buildReport(
+      validateFacts(
+        facts({ payable_within_due_date: 3430, payable_after_due_date: 3016 }),
+      ),
+      true,
+    );
+    expect(report.flaggedFields.sort()).toEqual([
+      'payable_after_due_date',
+      'payable_within_due_date',
+    ]);
     expect(report.rereadPerformed).toBe(true);
   });
 });

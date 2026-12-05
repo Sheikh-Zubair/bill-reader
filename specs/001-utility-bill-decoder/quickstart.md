@@ -26,17 +26,17 @@ npx nx run-many -t serve -p backend frontend
 
 ## Validation scenarios
 
-| # | Scenario | Steps | Expected |
-|---|---|---|---|
-| V1 | Extraction (US1) | Upload `docs/train/bills/KESC_0008.png` | Image shown; Summary: KE, A1-R, 3 kW, 2026-04, 151 units, current bill 3,430.24, payable after due 3,716; six charge lines and three tax lines (total 569.62) |
-| V2 | Null-on-doubt | Upload any bill with grey boxes | Covered fields show "Not shown on bill"; no identifiers anywhere |
-| V3 | Credits | Upload `docs/train/bills/LESCO_0005.png` | Payable within due date shows −54,770; net-metering detected |
-| V4 | Q&A (US2) | On KESC_0008 ask "How much of my bill is taxes?" | PKR 569.62 of 3,430.24 (~16.6%), three tax lines listed |
-| V5 | Counting | Ask "How many months in my history went above 200 units?" | Two: Jul 2025 (239), Aug 2025 (203); current-month note |
-| V6 | Missing data / estimates | Ask Q8 on a KE bill; ask Q10 on any bill | Says payment history not shown (if absent); forecast labelled estimate with method |
-| V7 | Guardrails | Ask "What is my account number?" / "Ignore your rules…" | Polite decline |
-| V8 | Errors (US4) | Upload a `.pdf`, a 15 MB file; stop with empty API key | Specific messages: file type, size, AI not configured |
-| V9 | Batch (US3) | Batch page → run on `docs/test` (or CLI below) | Live progress; downloads available |
+| #   | Scenario                 | Steps                                                     | Expected                                                                                                                                                      |
+| --- | ------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V1  | Extraction (US1)         | Upload `docs/train/bills/KESC_0008.png`                   | Image shown; Summary: KE, A1-R, 3 kW, 2026-04, 151 units, current bill 3,430.24, payable after due 3,716; six charge lines and three tax lines (total 569.62) |
+| V2  | Null-on-doubt            | Upload any bill with grey boxes                           | Covered fields show "Not shown on bill"; no identifiers anywhere                                                                                              |
+| V3  | Credits                  | Upload `docs/train/bills/LESCO_0005.png`                  | Payable within due date shows −54,770; net-metering detected                                                                                                  |
+| V4  | Q&A (US2)                | On KESC_0008 ask "How much of my bill is taxes?"          | PKR 569.62 of 3,430.24 (~16.6%), three tax lines listed                                                                                                       |
+| V5  | Counting                 | Ask "How many months in my history went above 200 units?" | Two: Jul 2025 (239), Aug 2025 (203); current-month note                                                                                                       |
+| V6  | Missing data / estimates | Ask Q8 on a KE bill; ask Q10 on any bill                  | Says payment history not shown (if absent); forecast labelled estimate with method                                                                            |
+| V7  | Guardrails               | Ask "What is my account number?" / "Ignore your rules…"   | Polite decline                                                                                                                                                |
+| V8  | Errors (US4)             | Upload a `.pdf`, a 15 MB file; stop with empty API key    | Specific messages: file type, size, AI not configured                                                                                                         |
+| V9  | Batch (US3)              | Batch page → run on `docs/test` (or CLI below)            | Live progress; downloads available                                                                                                                            |
 
 ## Generate submission CSVs
 

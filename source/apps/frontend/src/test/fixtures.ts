@@ -34,9 +34,23 @@ export const kescFacts: BillFacts = {
     payable_within_due_date: 3430,
     payable_after_due_date: 3716,
   },
-  meters: [{ kind: 'single', previous: 8819, current: 8970, units: 151, multiplier: 1 }],
+  meters: [
+    {
+      kind: 'single',
+      previous: 8819,
+      current: 8970,
+      units: 151,
+      multiplier: 1,
+    },
+  ],
   history: [
-    { month: '2026-02', units: 88, billed: 2782.51, paid: 2783, paidOn: '2026-02-19' },
+    {
+      month: '2026-02',
+      units: 88,
+      billed: 2782.51,
+      paid: 2783,
+      paidOn: '2026-02-19',
+    },
     { month: '2026-03', units: 115, billed: 2577.31, paid: null, paidOn: null },
     { month: '2026-04', units: 151, billed: null, paid: null, paidOn: null },
   ],
@@ -48,11 +62,17 @@ export const kescFacts: BillFacts = {
   validation: { checks: [], flaggedFields: [], rereadPerformed: false },
 };
 
-export function withFlag(facts: BillFacts, field: string, detail: string): BillFacts {
+export function withFlag(
+  facts: BillFacts,
+  field: string,
+  detail: string,
+): BillFacts {
   return {
     ...facts,
     validation: {
-      checks: [{ id: 'payable_within', status: 'fail', fields: [field], detail }],
+      checks: [
+        { id: 'payable_within', status: 'fail', fields: [field], detail },
+      ],
       flaggedFields: [field],
       rereadPerformed: true,
     },

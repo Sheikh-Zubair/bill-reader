@@ -13,7 +13,17 @@ const WEB_PORT = 4300;
 export default defineConfig({
   ...nxE2EPreset(import.meta.dirname, { testDir: './src' }),
   // Never auto-open the HTML report: it starts a server that blocks CI and agents.
-  reporter: [['list'], ['html', { open: 'never', outputFolder: '../../dist/.playwright/apps/frontend-e2e/playwright-report' }]],
+  reporter: [
+    ['list'],
+    [
+      'html',
+      {
+        open: 'never',
+        outputFolder:
+          '../../dist/.playwright/apps/frontend-e2e/playwright-report',
+      },
+    ],
+  ],
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
     trace: 'on-first-retry',
@@ -24,7 +34,12 @@ export default defineConfig({
       url: `http://localhost:${API_PORT}/api/health`,
       cwd: workspaceRoot,
       reuseExistingServer: !isCI,
-      env: { AI_MODE: 'fake', PORT: String(API_PORT), BATCH_ROOT: '..', CORS_ORIGINS: `http://localhost:${WEB_PORT}` },
+      env: {
+        AI_MODE: 'fake',
+        PORT: String(API_PORT),
+        BATCH_ROOT: '..',
+        CORS_ORIGINS: `http://localhost:${WEB_PORT}`,
+      },
     },
     {
       command: `npx vite --config apps/frontend/vite.config.mts --port ${WEB_PORT} --strictPort`,

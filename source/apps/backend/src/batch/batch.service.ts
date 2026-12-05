@@ -21,13 +21,18 @@ export class BatchService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
-  createJob(paths: BatchPaths, concurrency = this.config.maxConcurrency): BatchRunJob {
+  createJob(
+    paths: BatchPaths,
+    concurrency = this.config.maxConcurrency,
+  ): BatchRunJob {
     if (!this.config.aiConfigured) throw new AppError('AI_NOT_CONFIGURED');
-    if ([...this.jobs.values()].some((j) => !j.finished)) throw new AppError('BATCH_BUSY');
+    if ([...this.jobs.values()].some((j) => !j.finished))
+      throw new AppError('BATCH_BUSY');
     const job = new BatchRunJob(
       {
         extract: (image, opts) => this.extraction.extract(image, opts),
-        answer: (facts, question, thread) => this.brain.answer(facts, question, thread),
+        answer: (facts, question, thread) =>
+          this.brain.answer(facts, question, thread),
         forget: (thread) => this.brain.forget(thread),
       },
       this.cache,
@@ -35,7 +40,11 @@ export class BatchService {
       concurrency,
     );
     this.jobs.set(job.id, job);
-    for (const id of [...this.jobs.keys()].slice(0, Math.max(0, this.jobs.size - KEEP_RUNS))) this.jobs.delete(id);
+    for (const id of [...this.jobs.keys()].slice(
+      0,
+      Math.max(0, this.jobs.size - KEEP_RUNS),
+    ))
+      this.jobs.delete(id);
     return job;
   }
 

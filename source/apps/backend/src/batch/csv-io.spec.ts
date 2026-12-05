@@ -16,8 +16,14 @@ describe('csv io', () => {
         'IESCO_0002,Q3,"How much fuel adjustment am I being charged (shown as FPA or FCA on the bill), and for which month?",\r\n',
     );
     const table = readCsv(src);
-    expect(table.columns).toEqual(['bill_id', 'question_id', 'question', 'answer']);
-    table.rows[0].answer = 'Standard connection: no "net metering" text,\nno export meter.';
+    expect(table.columns).toEqual([
+      'bill_id',
+      'question_id',
+      'question',
+      'answer',
+    ]);
+    table.rows[0].answer =
+      'Standard connection: no "net metering" text,\nno export meter.';
     table.rows[1].answer = 'PKR 267, for June 2026.';
     const out = join(dir, 'out', 'level2.csv');
     writeCsvAtomic(out, table);
@@ -30,10 +36,21 @@ describe('csv io', () => {
 
   it('writes single-line JSON with doubled quotes', () => {
     const out = join(dir, 'level1.csv');
-    const json = serializeLevel1({ ...emptyLevel1(), provider: 'KE', tariff: 'A1-R' });
-    writeCsvAtomic(out, { columns: ['bill_id', 'json'], rows: [{ bill_id: 'KESC_0008', json }] });
+    const json = serializeLevel1({
+      ...emptyLevel1(),
+      provider: 'KE',
+      tariff: 'A1-R',
+    });
+    writeCsvAtomic(out, {
+      columns: ['bill_id', 'json'],
+      rows: [{ bill_id: 'KESC_0008', json }],
+    });
     const text = readFileSync(out, 'utf8');
-    expect(text.split('\n')[1]).toMatch(/^KESC_0008,"\{""provider"":""KE"",""tariff"":""A1-R"",/);
-    expect(JSON.parse(readCsv(out).rows[0].json)).toMatchObject({ provider: 'KE' });
+    expect(text.split('\n')[1]).toMatch(
+      /^KESC_0008,"\{""provider"":""KE"",""tariff"":""A1-R"",/,
+    );
+    expect(JSON.parse(readCsv(out).rows[0].json)).toMatchObject({
+      provider: 'KE',
+    });
   });
 });

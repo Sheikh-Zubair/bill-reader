@@ -1,6 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { batchBillSchema, batchRunSchema, type BatchBill, type BatchRun, type BatchRunRequest } from '@bill-reader/contracts';
+import {
+  batchBillSchema,
+  batchRunSchema,
+  type BatchBill,
+  type BatchRun,
+  type BatchRunRequest,
+} from '@bill-reader/contracts';
 import { CheckIcon, DownloadIcon } from '../../components/icons';
 import { Badge, Button, Card } from '../../components/ui';
 import { api } from '../../lib/api';
@@ -34,23 +40,45 @@ function useBatchEvents(runId: string | null) {
       void api.getBatch(runId).then(setRun);
     });
     source.addEventListener('progress', (e) => {
-      const bill = batchBillSchema.safeParse(JSON.parse((e as MessageEvent).data));
+      const bill = batchBillSchema.safeParse(
+        JSON.parse((e as MessageEvent).data),
+      );
       if (!bill.success) return;
       setRun((prev) =>
-        prev ? { ...prev, bills: prev.bills.map((b) => (b.billId === bill.data.billId ? bill.data : b)) } : prev,
+        prev
+          ? {
+              ...prev,
+              bills: prev.bills.map((b) =>
+                b.billId === bill.data.billId ? bill.data : b,
+              ),
+            }
+          : prev,
       );
     });
     source.onerror = () => {
       // The server closes the stream when the run ends; fetch the final state once.
       source.close();
-      void api.getBatch(runId).then(setRun).catch(() => undefined);
+      void api
+        .getBatch(runId)
+        .then(setRun)
+        .catch(() => undefined);
     };
     return () => source.close();
   }, [runId]);
   return run;
 }
 
-function Field({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
+function Field({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
   return (
     <label htmlFor={id} className="grid gap-1 text-sm">
       <span className="font-medium">{label}</span>
@@ -75,7 +103,11 @@ function BillRow({ bill, questions }: { bill: BatchBill; questions: number }) {
             {bill.answered}/{questions} answers
           </span>
         )}
-        <Badge tone={STATUS_TONE[bill.status]}>{bill.error && bill.status === 'failed' ? `failed · ${bill.error}` : bill.status}</Badge>
+        <Badge tone={STATUS_TONE[bill.status]}>
+          {bill.error && bill.status === 'failed'
+            ? `failed · ${bill.error}`
+            : bill.status}
+        </Badge>
       </span>
     </li>
   );
@@ -93,7 +125,8 @@ export function BatchPage() {
     onSuccess: (r) => setRunId(r.runId),
   });
 
-  const running = !!runId && (!run || run.status === 'running' || run.status === 'queued');
+  const running =
+    !!runId && (!run || run.status === 'running' || run.status === 'queued');
   const total = run ? run.bills.length * Math.max(1, run.questionsPerBill) : 0;
   const answered = run ? run.bills.reduce((s, b) => s + b.answered, 0) : 0;
   const pct = total ? Math.round((answered / total) * 100) : 0;
@@ -110,20 +143,41 @@ export function BatchPage() {
       <div className="animate-rise">
         <h1 className="font-serif text-4xl tracking-tight">Batch results</h1>
         <p className="mt-2 max-w-2xl text-muted">
-          Run the same reader and question engine on a folder of bills to produce <code>level1.csv</code> and{' '}
-          <code>level2.csv</code> from the challenge templates. Folders are relative to the project root.
+          Run the same reader and question engine on a folder of bills to
+          produce <code>level1.csv</code> and <code>level2.csv</code> from the
+          challenge templates. Folders are relative to the project root.
         </p>
       </div>
       <Card className="p-5">
         <form onSubmit={onSubmit} className="grid gap-4">
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field id="bills" label="Bills folder" value={billsDir} onChange={setBillsDir} />
-            <Field id="templates" label="Templates folder" value={templatesDir} onChange={setTemplatesDir} />
-            <Field id="out" label="Output folder" value={outDir} onChange={setOutDir} />
+            <Field
+              id="bills"
+              label="Bills folder"
+              value={billsDir}
+              onChange={setBillsDir}
+            />
+            <Field
+              id="templates"
+              label="Templates folder"
+              value={templatesDir}
+              onChange={setTemplatesDir}
+            />
+            <Field
+              id="out"
+              label="Output folder"
+              value={outDir}
+              onChange={setOutDir}
+            />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={fresh} onChange={(e) => setFresh(e.target.checked)} className="size-4 accent-[var(--color-accent)]" />
+              <input
+                type="checkbox"
+                checked={fresh}
+                onChange={(e) => setFresh(e.target.checked)}
+                className="size-4 accent-[var(--color-accent)]"
+              />
               Ignore cached results (re-read every bill)
             </label>
             <Button type="submit" disabled={start.isPending || running}>
@@ -131,7 +185,10 @@ export function BatchPage() {
             </Button>
           </div>
           {error && (
-            <div role="alert" className="rounded-lg bg-bad-soft px-4 py-3 text-sm text-bad">
+            <div
+              role="alert"
+              className="rounded-lg bg-bad-soft px-4 py-3 text-sm text-bad"
+            >
               <p className="font-medium">{error.title}</p>
               {error.action && <p>{error.action}</p>}
             </div>
@@ -143,7 +200,11 @@ export function BatchPage() {
         <Card className="p-5">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="font-serif text-xl">
-              {run.status === 'completed' ? 'Finished' : run.status === 'failed' ? 'Run failed' : 'In progress'}
+              {run.status === 'completed'
+                ? 'Finished'
+                : run.status === 'failed'
+                  ? 'Run failed'
+                  : 'In progress'}
             </h2>
             <span className="tabular text-sm text-muted" aria-live="polite">
               {answered}/{total} answers · {pct}%
@@ -157,7 +218,10 @@ export function BatchPage() {
             aria-valuemax={100}
             aria-label="Batch progress"
           >
-            <div className="h-full bg-accent transition-[width] duration-500" style={{ width: `${pct}%` }} />
+            <div
+              className="h-full bg-accent transition-[width] duration-500"
+              style={{ width: `${pct}%` }}
+            />
           </div>
           {run.error && (
             <p role="alert" className="mb-3 text-sm text-bad">
@@ -166,7 +230,11 @@ export function BatchPage() {
           )}
           <ul aria-label="Bills">
             {run.bills.map((b) => (
-              <BillRow key={b.billId} bill={b} questions={run.questionsPerBill} />
+              <BillRow
+                key={b.billId}
+                bill={b}
+                questions={run.questionsPerBill}
+              />
             ))}
           </ul>
           {run.status === 'completed' && run.outputs && (

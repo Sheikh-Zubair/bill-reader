@@ -4,7 +4,12 @@ Base path `/api`. JSON unless noted. Every response body is parsed with the matc
 from `libs/contracts` on the frontend. Errors always use:
 
 ```json
-{ "error": { "code": "AI_TIMEOUT", "message": "The model took too long. Please try again." } }
+{
+  "error": {
+    "code": "AI_TIMEOUT",
+    "message": "The model took too long. Please try again."
+  }
+}
 ```
 
 Codes and statuses: [data-model.md §9](../data-model.md#9-error-codes). Messages never contain

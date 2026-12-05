@@ -6,7 +6,8 @@ const ACTIONS: Partial<Record<ApiError['code'], string>> = {
   FILE_TOO_LARGE: 'Use a smaller image or compress the photo.',
   UNREADABLE_IMAGE: 'Retake the photo in good light, flat and in focus.',
   NOT_A_BILL: 'Upload a K-Electric, LESCO or IESCO electricity bill.',
-  AI_NOT_CONFIGURED: 'Add your provider and API key to source/.env and restart the backend.',
+  AI_NOT_CONFIGURED:
+    'Add your provider and API key to source/.env and restart the backend.',
   AI_AUTH_FAILED: 'Check the API key in source/.env.',
   AI_RATE_LIMITED: 'Wait a minute, then try again.',
   RATE_LIMITED: 'Wait a minute, then try again.',
@@ -20,6 +21,7 @@ const ACTIONS: Partial<Record<ApiError['code'], string>> = {
 export type FriendlyError = { title: string; action: string | null };
 
 export function friendlyError(err: unknown): FriendlyError {
-  if (err instanceof ApiError) return { title: err.message, action: ACTIONS[err.code] ?? null };
+  if (err instanceof ApiError)
+    return { title: err.message, action: ACTIONS[err.code] ?? null };
   return { title: 'Something went wrong.', action: 'Please try again.' };
 }

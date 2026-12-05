@@ -1,4 +1,11 @@
-import { formatMonth, parseAmount, parseDate, parseMonth, parseNumber, toAsciiDigits } from './normalise';
+import {
+  formatMonth,
+  parseAmount,
+  parseDate,
+  parseMonth,
+  parseNumber,
+  toAsciiDigits,
+} from './normalise';
 
 describe('toAsciiDigits', () => {
   it('converts Urdu and Arabic-Indic digits', () => {
@@ -25,12 +32,20 @@ describe('parseAmount', () => {
     expect(parseAmount(raw)).toBe(expected);
   });
 
-  it.each([null, '', '  ', '-', '--', 'N/A', 'NOT TO BE PAID', '39411 / 2', '1.2.3', 'abc'])(
-    '%s → null',
-    (raw) => {
-      expect(parseAmount(raw)).toBeNull();
-    },
-  );
+  it.each([
+    null,
+    '',
+    '  ',
+    '-',
+    '--',
+    'N/A',
+    'NOT TO BE PAID',
+    '39411 / 2',
+    '1.2.3',
+    'abc',
+  ])('%s → null', (raw) => {
+    expect(parseAmount(raw)).toBeNull();
+  });
 });
 
 describe('parseNumber', () => {
@@ -58,9 +73,12 @@ describe('parseDate', () => {
     expect(parseDate(raw)).toBe(expected);
   });
 
-  it.each([null, '', '31 Feb 2026', '45/01/2026', 'tomorrow', 'APR 2026'])('%s → null', (raw) => {
-    expect(parseDate(raw)).toBeNull();
-  });
+  it.each([null, '', '31 Feb 2026', '45/01/2026', 'tomorrow', 'APR 2026'])(
+    '%s → null',
+    (raw) => {
+      expect(parseDate(raw)).toBeNull();
+    },
+  );
 });
 
 describe('parseMonth', () => {

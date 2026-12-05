@@ -12,7 +12,12 @@
     "previous_reading": null,
     "current_reading": null,
     "units_consumed": null,
-    "charges": [{ "type": "energy", "amount": 17367.77 }],
+    "charges": [
+      {
+        "type": "energy",
+        "amount": 17367.77
+      }
+    ],
     "total_charges": 17367.77,
     "taxes": [],
     "total_taxes": 3358.23,
@@ -21,7 +26,12 @@
     "payable_within_due_date": -54770,
     "payable_after_due_date": null
   },
-  "uncertain": ["charges", "total_charges", "units_consumed", "payable_after_due_date"],
+  "uncertain": [
+    "charges",
+    "total_charges",
+    "units_consumed",
+    "payable_after_due_date"
+  ],
   "answers": [
     {
       "question": "Is this a net-metered (solar) connection or a standard connection? How did you tell?",

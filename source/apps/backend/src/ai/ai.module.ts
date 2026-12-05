@@ -29,7 +29,10 @@ function lazy<T>(make: () => Promise<T>): () => Promise<T> {
       useFactory: (config: AppConfig) =>
         config.aiMode === 'fake'
           ? new FakeVisionReader(config.batchRoot)
-          : new LlmVisionReader(lazy(() => createChatModel(config, 'extraction')), config.modelTimeoutMs),
+          : new LlmVisionReader(
+              lazy(() => createChatModel(config, 'extraction')),
+              config.modelTimeoutMs,
+            ),
     },
     {
       provide: ANSWER_MODEL,

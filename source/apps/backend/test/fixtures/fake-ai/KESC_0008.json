@@ -4,58 +4,252 @@
     "isElectricityBill": true,
     "providerPrinted": "K-Electric",
     "fields": {
-      "tariff": { "raw": "A1-R", "evidence": "Tariff A1-R" },
-      "sanctioned_load_kw": { "raw": "3", "evidence": "Sanc Load 3" },
-      "bill_month": { "raw": "APR 2026", "evidence": "Bill Month APR 2026" },
-      "reading_date": { "raw": "03 Apr 2026", "evidence": "Reading Date 03 Apr 2026" },
-      "issue_date": { "raw": "07 Apr 2026", "evidence": "Issue Date 07 Apr 2026" },
-      "due_date": { "raw": "21 Apr 2026", "evidence": "Due Date 21 Apr 2026" },
-      "previous_reading": { "raw": "8819", "evidence": "Previous 8819" },
-      "current_reading": { "raw": "8970", "evidence": "Present 8970" },
-      "units_consumed": { "raw": "151 Units", "evidence": "Units Consumed 151 Units" },
-      "total_charges": { "raw": "2,860.62", "evidence": "Electricity Charges 2,860.62" },
-      "total_taxes": { "raw": "569.62", "evidence": "Govt. Charges 569.62" },
-      "current_bill": { "raw": "3,430.24", "evidence": "Amount for this month 3,430.24" },
-      "arrears": { "raw": "-0.53", "evidence": "Arrears -0.53" },
-      "payable_within_due_date": { "raw": "Rs. 3,430", "evidence": "Payable within due date Rs. 3,430" },
-      "payable_after_due_date": { "raw": "3,716", "evidence": "Payable after 24 Apr 3,716" }
+      "tariff": {
+        "raw": "A1-R",
+        "evidence": "Tariff A1-R"
+      },
+      "sanctioned_load_kw": {
+        "raw": "3",
+        "evidence": "Sanc Load 3"
+      },
+      "bill_month": {
+        "raw": "APR 2026",
+        "evidence": "Bill Month APR 2026"
+      },
+      "reading_date": {
+        "raw": "03 Apr 2026",
+        "evidence": "Reading Date 03 Apr 2026"
+      },
+      "issue_date": {
+        "raw": "07 Apr 2026",
+        "evidence": "Issue Date 07 Apr 2026"
+      },
+      "due_date": {
+        "raw": "21 Apr 2026",
+        "evidence": "Due Date 21 Apr 2026"
+      },
+      "previous_reading": {
+        "raw": "8819",
+        "evidence": "Previous 8819"
+      },
+      "current_reading": {
+        "raw": "8970",
+        "evidence": "Present 8970"
+      },
+      "units_consumed": {
+        "raw": "151 Units",
+        "evidence": "Units Consumed 151 Units"
+      },
+      "total_charges": {
+        "raw": "2,860.62",
+        "evidence": "Electricity Charges 2,860.62"
+      },
+      "total_taxes": {
+        "raw": "569.62",
+        "evidence": "Govt. Charges 569.62"
+      },
+      "current_bill": {
+        "raw": "3,430.24",
+        "evidence": "Amount for this month 3,430.24"
+      },
+      "arrears": {
+        "raw": "-0.53",
+        "evidence": "Arrears -0.53"
+      },
+      "payable_within_due_date": {
+        "raw": "Rs. 3,430",
+        "evidence": "Payable within due date Rs. 3,430"
+      },
+      "payable_after_due_date": {
+        "raw": "3,716",
+        "evidence": "Payable after 24 Apr 3,716"
+      }
     },
     "charges": [
-      { "label": "Fixed Charges", "raw": "900.00", "section": "Electricity Charges", "suggestedType": "fixed" },
-      { "label": "Variable Upto 100 Units", "raw": "1,054.00", "section": "Electricity Charges", "suggestedType": "energy" },
-      { "label": "Variable Above 100 Units", "raw": "663.51", "section": "Electricity Charges", "suggestedType": "energy" },
-      { "label": "Uniform Quarterly Adjustment", "raw": "52.91", "section": "Electricity Charges", "suggestedType": "quarterly_adjustment" },
-      { "label": "Fuel Charge Adjustment", "raw": "125.27", "section": "Electricity Charges", "suggestedType": "fpa" },
-      { "label": "Additional Surcharge (PHL)", "raw": "64.93", "section": "Electricity Charges", "suggestedType": "surcharge" }
+      {
+        "label": "Fixed Charges",
+        "raw": "900.00",
+        "section": "Electricity Charges",
+        "suggestedType": "fixed"
+      },
+      {
+        "label": "Variable Upto 100 Units",
+        "raw": "1,054.00",
+        "section": "Electricity Charges",
+        "suggestedType": "energy"
+      },
+      {
+        "label": "Variable Above 100 Units",
+        "raw": "663.51",
+        "section": "Electricity Charges",
+        "suggestedType": "energy"
+      },
+      {
+        "label": "Uniform Quarterly Adjustment",
+        "raw": "52.91",
+        "section": "Electricity Charges",
+        "suggestedType": "quarterly_adjustment"
+      },
+      {
+        "label": "Fuel Charge Adjustment",
+        "raw": "125.27",
+        "section": "Electricity Charges",
+        "suggestedType": "fpa"
+      },
+      {
+        "label": "Additional Surcharge (PHL)",
+        "raw": "64.93",
+        "section": "Electricity Charges",
+        "suggestedType": "surcharge"
+      }
     ],
     "taxes": [
-      { "label": "Electricity Duty", "raw": "29.41", "section": "Govt. Charges", "suggestedType": "electricity_duty" },
-      { "label": "Sales Tax", "raw": "520.21", "section": "Govt. Charges", "suggestedType": "gst" },
-      { "label": "KE MUCT (KMC)", "raw": "20.00", "section": "Govt. Charges", "suggestedType": "municipal_tax" }
+      {
+        "label": "Electricity Duty",
+        "raw": "29.41",
+        "section": "Govt. Charges",
+        "suggestedType": "electricity_duty"
+      },
+      {
+        "label": "Sales Tax",
+        "raw": "520.21",
+        "section": "Govt. Charges",
+        "suggestedType": "gst"
+      },
+      {
+        "label": "KE MUCT (KMC)",
+        "raw": "20.00",
+        "section": "Govt. Charges",
+        "suggestedType": "municipal_tax"
+      }
     ],
-    "meters": [{ "kind": "single", "previous": "8819", "current": "8970", "units": "151", "multiplier": "1" }],
+    "meters": [
+      {
+        "kind": "single",
+        "previous": "8819",
+        "current": "8970",
+        "units": "151",
+        "multiplier": "1"
+      }
+    ],
     "history": [
-      { "month": "APR 25", "units": "141", "billed": null, "paid": null, "paidOn": null },
-      { "month": "MAY 25", "units": "138", "billed": null, "paid": null, "paidOn": null },
-      { "month": "JUN 25", "units": "197", "billed": null, "paid": null, "paidOn": null },
-      { "month": "JUL 25", "units": "239", "billed": null, "paid": null, "paidOn": null },
-      { "month": "AUG 25", "units": "203", "billed": null, "paid": null, "paidOn": null },
-      { "month": "SEP 25", "units": "176", "billed": null, "paid": null, "paidOn": null },
-      { "month": "OCT 25", "units": "173", "billed": null, "paid": null, "paidOn": null },
-      { "month": "NOV 25", "units": "187", "billed": null, "paid": null, "paidOn": null },
-      { "month": "DEC 25", "units": "124", "billed": null, "paid": null, "paidOn": null },
-      { "month": "JAN 26", "units": "96", "billed": "2,780.55", "paid": "2,780", "paidOn": "15 Jan 2026" },
-      { "month": "FEB 26", "units": "88", "billed": "2,782.51", "paid": "2,783", "paidOn": "19 Feb 2026" },
-      { "month": "MAR 26", "units": "115", "billed": "2,577.31", "paid": "2,577", "paidOn": "16 Mar 2026" },
-      { "month": "APR 26", "units": "151", "billed": null, "paid": null, "paidOn": null }
+      {
+        "month": "APR 25",
+        "units": "141",
+        "billed": null,
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "MAY 25",
+        "units": "138",
+        "billed": null,
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "JUN 25",
+        "units": "197",
+        "billed": null,
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "JUL 25",
+        "units": "239",
+        "billed": null,
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "AUG 25",
+        "units": "203",
+        "billed": null,
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "SEP 25",
+        "units": "176",
+        "billed": null,
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "OCT 25",
+        "units": "173",
+        "billed": null,
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "NOV 25",
+        "units": "187",
+        "billed": null,
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "DEC 25",
+        "units": "124",
+        "billed": null,
+        "paid": null,
+        "paidOn": null
+      },
+      {
+        "month": "JAN 26",
+        "units": "96",
+        "billed": "2,780.55",
+        "paid": "2,780",
+        "paidOn": "15 Jan 2026"
+      },
+      {
+        "month": "FEB 26",
+        "units": "88",
+        "billed": "2,782.51",
+        "paid": "2,783",
+        "paidOn": "19 Feb 2026"
+      },
+      {
+        "month": "MAR 26",
+        "units": "115",
+        "billed": "2,577.31",
+        "paid": "2,577",
+        "paidOn": "16 Mar 2026"
+      },
+      {
+        "month": "APR 26",
+        "units": "151",
+        "billed": null,
+        "paid": null,
+        "paidOn": null
+      }
     ],
     "latePayment": [
-      { "label": "Payable till 24 Apr 2026", "raw": "3,574", "untilDate": "24 Apr 2026", "isSurchargeOnly": false },
-      { "label": "Payable after 24 Apr 2026", "raw": "3,716", "untilDate": null, "isSurchargeOnly": false }
+      {
+        "label": "Payable till 24 Apr 2026",
+        "raw": "3,574",
+        "untilDate": "24 Apr 2026",
+        "isSurchargeOnly": false
+      },
+      {
+        "label": "Payable after 24 Apr 2026",
+        "raw": "3,716",
+        "untilDate": null,
+        "isSurchargeOnly": false
+      }
     ],
-    "fuelAdjustment": { "raw": "125.27", "referenceMonth": "Feb-26" },
-    "netMetering": { "printedIndicator": null },
-    "printedSplit": { "energyPct": "83.39%", "taxPct": "16.61%" },
+    "fuelAdjustment": {
+      "raw": "125.27",
+      "referenceMonth": "Feb-26"
+    },
+    "netMetering": {
+      "printedIndicator": null
+    },
+    "printedSplit": {
+      "energyPct": "83.39%",
+      "taxPct": "16.61%"
+    },
     "monthsBilled": null,
     "notes": []
   }

@@ -18,7 +18,13 @@ class FakeEventSource {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), fn]);
   }
   emit(type: string, data: unknown) {
-    act(() => this.listeners.get(type)?.forEach((fn) => fn(new MessageEvent(type, { data: JSON.stringify(data) }))));
+    act(() =>
+      this.listeners
+        .get(type)
+        ?.forEach((fn) =>
+          fn(new MessageEvent(type, { data: JSON.stringify(data) })),
+        ),
+    );
   }
   close() {
     this.closed = true;
@@ -41,7 +47,9 @@ const run = (patch: Partial<BatchRun> = {}): BatchRun => ({
 });
 
 function renderPage() {
-  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { mutations: { retry: false } },
+  });
   return render(
     <QueryClientProvider client={client}>
       <BatchPage />
@@ -59,9 +67,13 @@ describe('BatchPage', () => {
   });
 
   it('starts a run with the default folders and streams progress to completion', async () => {
-    const start = vi.spyOn(api, 'startBatch').mockResolvedValue({ runId: 'r1' });
+    const start = vi
+      .spyOn(api, 'startBatch')
+      .mockResolvedValue({ runId: 'r1' });
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Generate CSV files' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Generate CSV files' }),
+    );
     expect(start).toHaveBeenCalledWith({
       billsDir: 'docs/test/bills',
       templatesDir: 'docs/test/csv',
@@ -73,9 +85,17 @@ describe('BatchPage', () => {
     expect(es.url).toBe('/api/batch-runs/r1/events');
 
     es.emit('snapshot', run());
-    es.emit('progress', { billId: 'KESC_0002', status: 'answering', answered: 6, error: null });
+    es.emit('progress', {
+      billId: 'KESC_0002',
+      status: 'answering',
+      answered: 6,
+      error: null,
+    });
     expect(screen.getByText('6/24 answers · 25%')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '25',
+    );
 
     es.emit(
       'completed',
@@ -83,29 +103,45 @@ describe('BatchPage', () => {
         status: 'completed',
         bills: [
           { billId: 'KESC_0002', status: 'done', answered: 12, error: null },
-          { billId: 'LESCO_0001', status: 'failed', answered: 12, error: 'NOT_A_BILL' },
+          {
+            billId: 'LESCO_0001',
+            status: 'failed',
+            answered: 12,
+            error: 'NOT_A_BILL',
+          },
         ],
         outputs: { level1Csv: 'x', level2Csv: 'y' },
       }),
     );
     expect(screen.getByText('Finished')).toBeInTheDocument();
     expect(screen.getByText('failed · NOT_A_BILL')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /level1.csv/ })).toHaveAttribute('href', '/api/batch-runs/r1/files/level1.csv');
+    expect(screen.getByRole('link', { name: /level1.csv/ })).toHaveAttribute(
+      'href',
+      '/api/batch-runs/r1/files/level1.csv',
+    );
     expect(es.closed).toBe(true);
   });
 
   it('shows a busy error with guidance', async () => {
-    vi.spyOn(api, 'startBatch').mockRejectedValue(new ApiError('BATCH_BUSY', 'A batch run is already in progress.', 409));
+    vi.spyOn(api, 'startBatch').mockRejectedValue(
+      new ApiError('BATCH_BUSY', 'A batch run is already in progress.', 409),
+    );
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Generate CSV files' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('A batch run is already in progress.Wait for the current run to finish.');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Generate CSV files' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'A batch run is already in progress.Wait for the current run to finish.',
+    );
   });
 
   it('requires folder fields', async () => {
     const start = vi.spyOn(api, 'startBatch');
     renderPage();
     await userEvent.clear(screen.getByLabelText('Bills folder'));
-    await userEvent.click(screen.getByRole('button', { name: 'Generate CSV files' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Generate CSV files' }),
+    );
     expect(start).not.toHaveBeenCalled();
   });
 });

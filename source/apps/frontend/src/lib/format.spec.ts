@@ -1,4 +1,12 @@
-import { daysUntil, formatDate, formatMonth, formatNumber, formatPkr, humanize, NOT_SHOWN } from './format';
+import {
+  daysUntil,
+  formatDate,
+  formatMonth,
+  formatNumber,
+  formatPkr,
+  humanize,
+  NOT_SHOWN,
+} from './format';
 
 describe('format', () => {
   it('formats PKR with separators and credits', () => {

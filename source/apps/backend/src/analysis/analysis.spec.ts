@@ -28,7 +28,14 @@ function value<T>(r: Result<T>): T {
 describe('history analysis (KESC_0008, hand-calculated)', () => {
   it('counts months above 200 units with or without the current month', () => {
     for (const includeCurrent of [true, false]) {
-      const r = value(countMonths(KE, { metric: 'units', op: 'gt', threshold: 200, includeCurrent }));
+      const r = value(
+        countMonths(KE, {
+          metric: 'units',
+          op: 'gt',
+          threshold: 200,
+          includeCurrent,
+        }),
+      );
       expect(r.count).toBe(2);
       expect(r.months).toEqual([
         { month: '2025-07', value: 239 },
@@ -38,8 +45,15 @@ describe('history analysis (KESC_0008, hand-calculated)', () => {
   });
 
   it('averages the 12 previous months', () => {
-    const r = value(historyStats(KE, { metric: 'units', includeCurrent: false }));
-    expect(r).toMatchObject({ count: 12, sum: 1877, mean: 156.42, max: { month: '2025-07', value: 239 } });
+    const r = value(
+      historyStats(KE, { metric: 'units', includeCurrent: false }),
+    );
+    expect(r).toMatchObject({
+      count: 12,
+      sum: 1877,
+      mean: 156.42,
+      max: { month: '2025-07', value: 239 },
+    });
   });
 
   it('compares with the same month last year', () => {
@@ -62,7 +76,10 @@ describe('history analysis (KESC_0008, hand-calculated)', () => {
   });
 
   it('notes missing season months', () => {
-    const gappy = { ...KE, history: KE.history.filter((h) => h.month !== '2025-06') };
+    const gappy = {
+      ...KE,
+      history: KE.history.filter((h) => h.month !== '2025-06'),
+    };
     const r = comparePeriods(gappy, { a: 'summer', b: 'winter' });
     expect(r.available).toBe(true);
     if (r.available) expect(r.value.a?.count).toBe(2);
@@ -79,14 +96,21 @@ describe('history analysis (KESC_0008, hand-calculated)', () => {
         { month: '2026-04', value: 151 },
       ],
     });
-    expect(value(trend(LESCO, { lastN: 3, includeCurrent: true })).direction).toBe('down');
-    expect(value(trend(KE, { lastN: 4, includeCurrent: true })).direction).toBe('mixed');
+    expect(
+      value(trend(LESCO, { lastN: 3, includeCurrent: true })).direction,
+    ).toBe('down');
+    expect(value(trend(KE, { lastN: 4, includeCurrent: true })).direction).toBe(
+      'mixed',
+    );
   });
 
   it('forecasts next month with the same month last year as the primary estimate', () => {
     const r = forecastNextMonth(KE);
     expect(value(r).nextMonth).toBe('2026-05');
-    expect(value(r).primary).toEqual({ method: 'same month last year (2025-05)', units: 138 });
+    expect(value(r).primary).toEqual({
+      method: 'same month last year (2025-05)',
+      units: 138,
+    });
     expect(r.available && r.notes[0]).toBe('ESTIMATE only');
   });
 
@@ -122,18 +146,27 @@ describe('payments', () => {
 
 describe('bill analysis', () => {
   it('computes the tax share of KESC_0008 (guide sample)', () => {
-    expect(value(billShare(KE, { part: 'taxes' }))).toMatchObject({ amount: 569.62, base: 3430.24, percent: 16.61 });
+    expect(value(billShare(KE, { part: 'taxes' }))).toMatchObject({
+      amount: 569.62,
+      base: 3430.24,
+      percent: 16.61,
+    });
     expect(value(billShare(KE, { part: 'gst' })).amount).toBe(520.21);
   });
 
   it('reproduces the current bill for the same units', () => {
-    expect(value(estimateBillForUnits(KE, { units: 151 })).estimate).toBe(3430.24);
+    expect(value(estimateBillForUnits(KE, { units: 151 })).estimate).toBe(
+      3430.24,
+    );
   });
 
   it('scales unit-based charges for other units', () => {
     const r = value(estimateBillForUnits(KE, { units: 115 }));
     // 900 fixed + 1960.62/151*115 variable, taxes at 569.62/2860.62 of charges
-    expect(r.estimate).toBeCloseTo((900 + (1960.62 / 151) * 115) * (1 + 569.62 / 2860.62), 1);
+    expect(r.estimate).toBeCloseTo(
+      (900 + (1960.62 / 151) * 115) * (1 + 569.62 / 2860.62),
+      1,
+    );
   });
 
   it('estimates a monthly set-aside from billed amounts', () => {
@@ -142,9 +175,16 @@ describe('bill analysis', () => {
   });
 
   it('returns sections and late-payment difference', () => {
-    expect(value(billSection(KE, 'latePayment'))).toMatchObject({ extra_if_paid_late: 286 });
-    expect(value(billSection(KE, 'fuelAdjustment'))).toMatchObject({ amount: 125.27, reference_month: '2026-02' });
-    expect(value(billSection(LESCO_NM, 'netMetering'))).toMatchObject({ isNetMetered: true });
+    expect(value(billSection(KE, 'latePayment'))).toMatchObject({
+      extra_if_paid_late: 286,
+    });
+    expect(value(billSection(KE, 'fuelAdjustment'))).toMatchObject({
+      amount: 125.27,
+      reference_month: '2026-02',
+    });
+    expect(value(billSection(LESCO_NM, 'netMetering'))).toMatchObject({
+      isNetMetered: true,
+    });
     expect(billSection(LESCO_NM, 'latePayment').available).toBe(false);
   });
 });
@@ -165,6 +205,8 @@ describe('calculate', () => {
   it('refuses division by zero and bad input', () => {
     expect(calculate({ op: 'divide', values: [1, 0] }).available).toBe(false);
     expect(calculate({ op: 'percent', values: [1] }).available).toBe(false);
-    expect(calculate({ op: 'add', values: [Number.NaN] }).available).toBe(false);
+    expect(calculate({ op: 'add', values: [Number.NaN] }).available).toBe(
+      false,
+    );
   });
 });
