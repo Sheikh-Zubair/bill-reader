@@ -213,9 +213,9 @@ V9 through the browser; axe checks pass.
 
 - [X] T085 [P] README: runtime (Node 26, npm 11), exact install/start/generate commands, env vars, AI usage section (models, APIs, services, coding tools incl. GitHub Copilot + Ponytail; "none" where unused; statement that no prebuilt invoice/receipt extraction service is used per FR-032), key design decisions, result-cache note (FR-033), known limitations, future features (history, duplicate detection) in source/README.md
 - [X] T086 [P] Export prompts + LLM trajectory notes for submission (FR-034) in source/apps/backend/src/ai/prompts/README.md
-- [ ] T087 Security pass: helmet headers, CORS, throttling, upload limits, path guard, no secrets/PII in logs (grep logs during eval), `npm audit` in source/
-- [ ] T088 Accessibility + visual polish pass (contrast AA in both themes, focus rings, reduced motion, 390px/768px/1440px layouts) across source/apps/frontend/src/
-- [ ] T089 Ponytail-style review of the whole diff (bugs, security, missing tests, slow paths, code to cut); fix findings across source/
+- [X] T087 Security pass: helmet headers, CORS, throttling, upload limits, path guard, no secrets/PII in logs (grep logs during eval), `npm audit` in source/
+- [X] T088 Accessibility + visual polish pass (contrast AA in both themes, focus rings, reduced motion, 390px/768px/1440px layouts) across source/apps/frontend/src/
+- [X] T089 Ponytail-style review of the whole diff (bugs, security, missing tests, slow paths, code to cut); fix findings across source/
 - [ ] T090 Generate final submission files with real models: `npx nx run backend:generate -- --bills ../docs/test/bills --templates ../docs/test/csv --out ../output`; verify 10/120 rows, no empty cells, row order in output/level1.csv and output/level2.csv
 - [ ] T091 Run quickstart.md validation scenarios V1–V9 and the automated checks; record results in specs/001-utility-bill-decoder/quickstart.md
 - [ ] T092 [P] Optional demo recording (≤ 3 min) in demo/demo.mp4

@@ -1,5 +1,10 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { AIMessage, HumanMessage, ToolMessage, type BaseMessage } from '@langchain/core/messages';
+import {
+  AIMessage,
+  HumanMessage,
+  ToolMessage,
+  type BaseMessage,
+} from '@langchain/core/messages';
 import { MemorySaver } from '@langchain/langgraph';
 import { createAgent } from 'langchain';
 import type { Answer, BillFacts } from '@bill-reader/contracts';
@@ -18,13 +23,20 @@ function textOf(message: BaseMessage): string {
   const c = message.content;
   if (typeof c === 'string') return c;
   return c
-    .map((block) => (typeof block === 'string' ? block : block.type === 'text' ? String(block['text'] ?? '') : ''))
+    .map((block) =>
+      typeof block === 'string'
+        ? block
+        : block.type === 'text'
+          ? String(block['text'] ?? '')
+          : '',
+    )
     .join('');
 }
 
 @Injectable()
 export class BrainService {
   private readonly logger = new Logger('Brain');
+  // shortcut: threads of sessions that expire (not deleted) stay in memory until restart; move to the session store when history is persisted.
   private readonly memory = new MemorySaver();
 
   constructor(
@@ -32,7 +44,11 @@ export class BrainService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
-  async answer(facts: BillFacts, question: string, threadId: string): Promise<Answer> {
+  async answer(
+    facts: BillFacts,
+    question: string,
+    threadId: string,
+  ): Promise<Answer> {
     if (!this.config.aiConfigured) throw new AppError('AI_NOT_CONFIGURED');
     const started = Date.now();
     let model;
@@ -51,7 +67,11 @@ export class BrainService {
       try {
         const result = await agent.invoke(
           { messages: [new HumanMessage(content)] },
-          { configurable: { thread_id: threadId }, recursionLimit: 20, timeout: this.config.modelTimeoutMs },
+          {
+            configurable: { thread_id: threadId },
+            recursionLimit: 20,
+            timeout: this.config.modelTimeoutMs,
+          },
         );
         return lastTurn(result.messages as BaseMessage[]);
       } catch (err) {
@@ -102,7 +122,11 @@ function lastTurn(messages: BaseMessage[]): Turn {
   });
   const turn = messages.slice(start);
   const toolOutputs = turn.filter((m) => ToolMessage.isInstance(m)).map(textOf);
-  const toolNames = turn.flatMap((m) => (AIMessage.isInstance(m) ? (m.tool_calls ?? []).map((c) => c.name) : []));
-  const lastAi = [...turn].reverse().find((m) => AIMessage.isInstance(m) && !(m.tool_calls ?? []).length);
+  const toolNames = turn.flatMap((m) =>
+    AIMessage.isInstance(m) ? (m.tool_calls ?? []).map((c) => c.name) : [],
+  );
+  const lastAi = [...turn]
+    .reverse()
+    .find((m) => AIMessage.isInstance(m) && !(m.tool_calls ?? []).length);
   return { text: lastAi ? textOf(lastAi) : '', toolOutputs, toolNames };
 }

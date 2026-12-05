@@ -9,8 +9,13 @@ import {
   type ScalarField,
   type Transcription,
 } from '../extraction/transcription.schema';
-import { EXTRACTION_SYSTEM_PROMPT, extractionUserPrompt, rereadUserPrompt } from './prompts/extraction';
+import {
+  EXTRACTION_SYSTEM_PROMPT,
+  extractionUserPrompt,
+  rereadUserPrompt,
+} from './prompts/extraction';
 import { toAiError } from './model.factory';
+import { AppError } from '../common/app-error';
 
 export type RereadRequest = {
   fields: ScalarField[];
@@ -19,11 +24,25 @@ export type RereadRequest = {
 };
 
 export interface VisionReader {
-  transcribe(image: PreparedImage, providerHint: Provider | null): Promise<Transcription>;
+  transcribe(
+    image: PreparedImage,
+    providerHint: Provider | null,
+  ): Promise<Transcription>;
   reread(image: PreparedImage, request: RereadRequest): Promise<Reread>;
 }
 
 export const VISION_READER = Symbol('VISION_READER');
+
+function parseOrBadOutput<T>(
+  schema: {
+    safeParse(v: unknown): { success: true; data: T } | { success: false };
+  },
+  raw: unknown,
+): T {
+  const result = schema.safeParse(raw);
+  if (!result.success) throw new AppError('AI_BAD_OUTPUT');
+  return result.data;
+}
 
 export class LlmVisionReader implements VisionReader {
   constructor(
@@ -31,15 +50,27 @@ export class LlmVisionReader implements VisionReader {
     private readonly timeoutMs: number,
   ) {}
 
-  async transcribe(image: PreparedImage, providerHint: Provider | null): Promise<Transcription> {
-    const raw = await this.call(transcriptionSchema, 'bill_transcription', image, extractionUserPrompt(providerHint));
-    return transcriptionSchema.parse(raw);
+  async transcribe(
+    image: PreparedImage,
+    providerHint: Provider | null,
+  ): Promise<Transcription> {
+    const raw = await this.call(
+      transcriptionSchema,
+      'bill_transcription',
+      image,
+      extractionUserPrompt(providerHint),
+    );
+    return parseOrBadOutput(transcriptionSchema, raw);
   }
 
   async reread(image: PreparedImage, request: RereadRequest): Promise<Reread> {
-    const prompt = rereadUserPrompt(request.fields, request.lines, request.discrepancies);
+    const prompt = rereadUserPrompt(
+      request.fields,
+      request.lines,
+      request.discrepancies,
+    );
     const raw = await this.call(rereadSchema, 'bill_reread', image, prompt);
-    return rereadSchema.parse(raw);
+    return parseOrBadOutput(rereadSchema, raw);
   }
 
   private async call(
@@ -59,7 +90,9 @@ export class LlmVisionReader implements VisionReader {
               { type: 'text', text: prompt },
               {
                 type: 'image_url',
-                image_url: { url: `data:${image.mimeType};base64,${image.data.toString('base64')}` },
+                image_url: {
+                  url: `data:${image.mimeType};base64,${image.data.toString('base64')}`,
+                },
               },
             ],
           }),
