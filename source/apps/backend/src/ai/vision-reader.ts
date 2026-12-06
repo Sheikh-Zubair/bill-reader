@@ -2,6 +2,7 @@ import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import type { Provider } from '@bill-reader/contracts';
 import type { PreparedImage } from '../extraction/image-prep';
+import { zoomTiles } from '../extraction/image-prep';
 import {
   rereadSchema,
   transcriptionSchema,
@@ -69,7 +70,8 @@ export class LlmVisionReader implements VisionReader {
       request.lines,
       request.discrepancies,
     );
-    const raw = await this.call(rereadSchema, 'bill_reread', image, prompt);
+    const zoomed = { ...image, tiles: await zoomTiles(image) };
+    const raw = await this.call(rereadSchema, 'bill_reread', zoomed, prompt);
     return parseOrBadOutput(rereadSchema, raw);
   }
 

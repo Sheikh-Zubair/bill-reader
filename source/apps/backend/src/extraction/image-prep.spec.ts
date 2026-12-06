@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { prepareImage } from './image-prep';
+import { prepareImage, zoomTiles } from './image-prep';
 
 async function image(
   width: number,
@@ -43,6 +43,13 @@ describe('prepareImage', () => {
     const small = await prepareImage(await image(720, 790, 'png'));
     expect(small.tiles).toHaveLength(4);
     expect((await sharp(small.tiles[0]).metadata()).width).toBeGreaterThan(720);
+  });
+
+  it('builds a denser 2x-upscaled grid for re-reads', async () => {
+    const page = await prepareImage(await image(1653, 2339, 'png'));
+    const zoom = await zoomTiles(page);
+    expect(zoom).toHaveLength(12);
+    expect((await sharp(zoom[0]).metadata()).width).toBeGreaterThan(1653 / 2);
   });
 
   it('rejects other formats', async () => {

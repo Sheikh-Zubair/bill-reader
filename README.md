@@ -105,8 +105,9 @@ LLM trajectory (coding-agent prompts, responses and tool calls): [`trajectory/co
   guide does not show a worked example for those layouts.
 - Net-metered bills with several meter rows leave Level 1 readings `null` unless one row clearly matches the
   billed units.
-- Creased or tilted photos with faint print can still shift a row in the LESCO/IESCO "Bill Charges
-  Breakdown" table (seen on test bill IESCO_0002: taxes and current bill). The consistency checks flag it.
+- Creased or tilted photos with faint print can shift a row in the LESCO/IESCO "Bill Charges Breakdown"
+  table. The consistency checks catch this and trigger a re-read with denser 2x-zoomed crops (this fixed
+  test bill IESCO_0002); if the values still disagree they are flagged for the user to verify.
 - Bill estimates scale this bill's own rates linearly; tariff slabs and future rate changes are not modelled.
 - Sessions are in memory (2 h TTL); restarting the backend clears them. Single-user tool, no login.
 

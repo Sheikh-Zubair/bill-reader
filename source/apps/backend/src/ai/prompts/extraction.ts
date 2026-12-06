@@ -40,7 +40,7 @@ const SUMMARY_BREAKDOWN_MAP = `Mapping for a "BILL CHARGES BREAKDOWN" summary ta
   - Taxes -> total_taxes, with an empty taxes list.
   - Current Bill -> current_bill. Arrears -> arrears. Grand Total -> nothing (not a charge, not total_charges).
   The charges list therefore has at most these three lines. Ignore handwritten numbers.
-  Row check: on these bills Net Electricity Charges + Taxes equals Current Bill, and Current Bill + Arrears equals Grand Total. If your readings break this, you have taken a value from the neighbouring row: re-read each row from its label. Still copy only printed values.`;
+  Row check: on these bills Net Electricity Charges + Taxes is roughly Current Bill, and Current Bill + Arrears is roughly Grand Total (rounding makes them differ by a few rupees). If your readings are far off, you have taken a value from the neighbouring row: re-read each row from its label. Never change a digit to make the sum exact; copy only printed values.`;
 
 const PROVIDER_GUIDES: Record<Provider, string> = {
   KE: `K-Electric layout: charges are listed under "Electricity Charges" (Fixed Charges, Variable Upto/Above units, Uniform Quarterly Adjustment, Fuel Charge Adjustment, Additional Surcharge (PHL)) with a printed subtotal; taxes under "Govt. Charges" (Electricity Duty, Sales Tax, KE MUCT (KMC), income tax) with a printed subtotal. "Amount for this month" is the current bill. Late amounts ("Payable after due date") may show two tiers with dates; list both. History is a 13-month units table; payment history shows Month, Bill Amount, Paid Amount, Pay Date. FCA line names the reference month (e.g. "FCA Feb-26").`,
