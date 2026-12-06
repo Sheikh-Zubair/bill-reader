@@ -26,9 +26,10 @@ async function makeTiles(
   width: number,
   height: number,
 ): Promise<Buffer[]> {
-  if (Math.min(width, height) < TILE_FROM) return [];
+  // Small photos get 2x-upscaled crops so dense tables stay legible.
+  const small = Math.min(width, height) < TILE_FROM;
   const cols = 2;
-  const rows = height > width * 1.2 ? 3 : 2;
+  const rows = !small && height > width * 1.2 ? 3 : 2;
   const tileW = Math.min(width, Math.ceil((width / cols) * (1 + OVERLAP)));
   const tileH = Math.min(height, Math.ceil((height / rows) * (1 + OVERLAP)));
   const tiles: Buffer[] = [];
@@ -50,6 +51,7 @@ async function makeTiles(
             width: tileW,
             height: tileH,
           })
+          .resize(small ? { width: tileW * 2 } : undefined)
           .jpeg({ quality: 90 })
           .toBuffer(),
       );

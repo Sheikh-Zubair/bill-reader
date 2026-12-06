@@ -35,14 +35,14 @@ describe('prepareImage', () => {
     expect(Math.max(out.width, out.height)).toBe(2400);
   });
 
-  it('adds overlapping zoomed tiles for large pages only', async () => {
+  it('adds overlapping zoomed tiles, upscaled for small photos', async () => {
     const page = await prepareImage(await image(1653, 2339, 'png'));
     expect(page.tiles).toHaveLength(6);
     const tile = await sharp(page.tiles[0]).metadata();
     expect(tile.width).toBeGreaterThan(1653 / 2);
-    expect((await prepareImage(await image(720, 790, 'png'))).tiles).toEqual(
-      [],
-    );
+    const small = await prepareImage(await image(720, 790, 'png'));
+    expect(small.tiles).toHaveLength(4);
+    expect((await sharp(small.tiles[0]).metadata()).width).toBeGreaterThan(720);
   });
 
   it('rejects other formats', async () => {

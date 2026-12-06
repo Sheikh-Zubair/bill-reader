@@ -65,17 +65,31 @@ function meters(t: Transcription): MeterRow[] {
 }
 
 function history(t: Transcription): HistoryMonth[] {
+  // Units and payments are often printed in separate tables, so rows for one month are merged.
   const byMonth = new Map<string, HistoryMonth>();
   for (const row of t.history) {
     const month = parseMonth(row.month);
-    if (!month || byMonth.has(month)) continue;
-    byMonth.set(month, {
+    if (!month) continue;
+    const next: HistoryMonth = {
       month,
       units: parseNumber(row.units),
       billed: parseAmount(row.billed),
       paid: parseAmount(row.paid),
       paidOn: parseDate(row.paidOn),
-    });
+    };
+    const prev = byMonth.get(month);
+    byMonth.set(
+      month,
+      prev
+        ? {
+            month,
+            units: prev.units ?? next.units,
+            billed: prev.billed ?? next.billed,
+            paid: prev.paid ?? next.paid,
+            paidOn: prev.paidOn ?? next.paidOn,
+          }
+        : next,
+    );
   }
   return [...byMonth.values()].sort((a, b) => a.month.localeCompare(b.month));
 }

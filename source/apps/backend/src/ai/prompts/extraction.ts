@@ -27,7 +27,7 @@ Field guide:
 - arrears: previous dues / arrears carried forward; keep sign; null if blank.
 - payable_within_due_date: the amount printed next to "Payable within due date" (often rounded to whole rupees). Copy that printed figure; do not copy the current bill amount instead.
 - payable_after_due_date: amount payable after the due date; if several late amounts are printed, the highest. Also list every late amount in "latePayment".
-- history: every row of the bill/consumption history table (month, units, bill amount, payment, payment date if shown).
+- history: EVERY month row of the bill history (usually 12-13 months; LESCO/IESCO print it in two side-by-side column blocks, read both). One entry per month with units, bill amount, payment and payment date when shown. If units and payments are printed in separate tables, still return every month from both. Never return only the current month when a history table is printed.
 - fuelAdjustment: the FPA/FCA amount and the month it relates to, if printed.
 - netMetering.printedIndicator: verbatim text that proves net metering / solar (e.g. "NET METERING CONNECTION", import/export meters, "Net Metering Benefit"); null if none.
 - printedSplit: energy vs tax percentage split if printed.`;
