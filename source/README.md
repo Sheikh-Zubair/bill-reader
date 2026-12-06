@@ -29,7 +29,7 @@ cd source
 npx nx run-many -t serve -p backend frontend
 ```
 
-- App: <http://localhost:4200> (upload a bill, see details, ask questions, generate CSVs on the *Batch results* page)
+- App: <http://localhost:4200> (upload a bill, see details, ask questions, generate CSVs on the _Batch results_ page)
 - API: <http://localhost:3000/api/health>
 
 If the key is missing the app still starts and shows a "not configured" banner; uploads return a clear error.
@@ -65,19 +65,20 @@ without an API key.
 
 ## AI usage
 
-| Category | Used |
-|---|---|
+| Category               | Used                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Models in the solution | OpenAI **`gpt-5`** (bill reading, vision) and **`gpt-5-mini`** (question answering) — the configuration used to generate `output/`. The provider is configurable via `MODEL_PROVIDER`; Anthropic (`claude-sonnet-4-5`, `claude-haiku-4-5`) and Google Gemini (`gemini-2.5-pro`, `gemini-2.5-flash`) are supported but were not used for the submitted results. |
-| APIs / services | OpenAI Chat Completions API through LangChain (`langchain`, `@langchain/openai`) and LangGraph (`@langchain/langgraph`); `@langchain/anthropic` and `@langchain/google-genai` are installed only for the optional providers. No ready-made invoice/receipt extraction service (Azure prebuilt-invoice, Textract AnalyzeExpense, Mindee) is used. |
-| OCR | none |
-| AI coding tools | GitHub Copilot (VS Code agent mode, Claude Opus) with Spec Kit (`/speckit-*` commands) and the Ponytail ruleset |
+| APIs / services        | OpenAI Chat Completions API through LangChain (`langchain`, `@langchain/openai`) and LangGraph (`@langchain/langgraph`); `@langchain/anthropic` and `@langchain/google-genai` are installed only for the optional providers. No ready-made invoice/receipt extraction service (Azure prebuilt-invoice, Textract AnalyzeExpense, Mindee) is used.               |
+| OCR                    | none                                                                                                                                                                                                                                                                                                                                                           |
+| AI coding tools        | GitHub Copilot (VS Code agent mode, Claude Opus) with Spec Kit (`/speckit-*` commands) and the Ponytail ruleset                                                                                                                                                                                                                                                |
 
 Prompts used by the solution: [`apps/backend/src/ai/prompts/`](apps/backend/src/ai/prompts/).
 Specification, plan and task list: [`../specs/001-utility-bill-decoder/`](../specs/001-utility-bill-decoder/).
+LLM trajectory (coding-agent prompts, responses and tool calls): [`../trajectory/copilot-chat.md`](../trajectory/copilot-chat.md).
 
 ## Key design decisions
 
-1. **The model transcribes, code normalises.** The vision model returns each value *as printed* with the
+1. **The model transcribes, code normalises.** The vision model returns each value _as printed_ with the
    label it was read from (evidence). Code converts amounts (`Rs. 19,964/-`, `38209CR` → `-38209`),
    dates and months. A value without evidence becomes `null`.
 2. **Consistency checks, then a targeted re-read.** Charge lines vs printed subtotal, readings vs units,
