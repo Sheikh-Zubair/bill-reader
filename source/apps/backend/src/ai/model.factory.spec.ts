@@ -11,6 +11,7 @@ describe('createChatModel', () => {
 
   it('treats placeholder keys as missing', () => {
     const config = loadConfig({
+      MODEL_PROVIDER: 'anthropic',
       ANTHROPIC_API_KEY: 'your-anthropic-api-key-here',
     });
     expect(config.apiKey).toBeNull();
@@ -19,6 +20,31 @@ describe('createChatModel', () => {
 
   it('fake mode counts as configured', () => {
     expect(loadConfig({ AI_MODE: 'fake' }).aiConfigured).toBe(true);
+  });
+});
+
+describe('allowed models', () => {
+  it.each([
+    ['openai', 'gpt-5-mini'],
+    ['anthropic', 'claude-haiku-4-5'],
+    ['google-genai', 'gemini-3.5-flash'],
+  ])('defaults %s to %s', (provider, model) => {
+    const config = loadConfig({ MODEL_PROVIDER: provider });
+    expect([config.extractionModel, config.answerModel]).toEqual([
+      model,
+      model,
+    ]);
+  });
+
+  it.each([
+    ['openai', 'gpt-5'],
+    ['anthropic', 'claude-sonnet-4-5'],
+    ['google-genai', 'gemini-2.5-pro'],
+    ['openai', 'claude-haiku-4-5'],
+  ])('rejects %s model %s', (provider, model) => {
+    expect(() =>
+      loadConfig({ MODEL_PROVIDER: provider, EXTRACTION_MODEL: model }),
+    ).toThrow(/not an allowed/);
   });
 });
 
