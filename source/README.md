@@ -67,10 +67,10 @@ without an API key.
 
 | Category | Used |
 |---|---|
-| Models in the solution | Configurable via `.env`. Default: Anthropic `claude-sonnet-4-5` (bill reading, vision) and `claude-haiku-4-5` (question answering). OpenAI (`gpt-5`, `gpt-5-mini`) and Google Gemini (`gemini-2.5-pro`, `gemini-2.5-flash`) are supported by changing `MODEL_PROVIDER` and the model names. |
-| APIs / services | The chosen provider's chat API through LangChain (`langchain`, `@langchain/anthropic`, `@langchain/openai`, `@langchain/google-genai`) and LangGraph (`@langchain/langgraph`). No ready-made invoice/receipt extraction service (Azure prebuilt-invoice, Textract AnalyzeExpense, Mindee) is used. |
+| Models in the solution | OpenAI **`gpt-5`** (bill reading, vision) and **`gpt-5-mini`** (question answering) — the configuration used to generate `output/`. The provider is configurable via `MODEL_PROVIDER`; Anthropic (`claude-sonnet-4-5`, `claude-haiku-4-5`) and Google Gemini (`gemini-2.5-pro`, `gemini-2.5-flash`) are supported but were not used for the submitted results. |
+| APIs / services | OpenAI Chat Completions API through LangChain (`langchain`, `@langchain/openai`) and LangGraph (`@langchain/langgraph`); `@langchain/anthropic` and `@langchain/google-genai` are installed only for the optional providers. No ready-made invoice/receipt extraction service (Azure prebuilt-invoice, Textract AnalyzeExpense, Mindee) is used. |
 | OCR | none |
-| AI coding tools | GitHub Copilot (agent mode, Claude) with Spec Kit (`/speckit-*` commands) and the Ponytail ruleset |
+| AI coding tools | GitHub Copilot (VS Code agent mode, Claude Opus) with Spec Kit (`/speckit-*` commands) and the Ponytail ruleset |
 
 Prompts used by the solution: [`apps/backend/src/ai/prompts/`](apps/backend/src/ai/prompts/).
 Specification, plan and task list: [`../specs/001-utility-bill-decoder/`](../specs/001-utility-bill-decoder/).
