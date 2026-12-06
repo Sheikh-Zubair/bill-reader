@@ -78,11 +78,15 @@ export function validateFacts(f: Facts): ValidationCheck[] {
   );
 
   const chargesOk = l.charges.length > 0 && l.total_charges !== null;
+  // LESCO/IESCO summary tables print FPA outside the Net Electricity Charges subtotal.
+  const noFpa = sum(l.charges.filter((c) => c.type !== 'fpa'));
   checks.push(
     check(
       'charges_total',
       chargesOk && l.charges.length > 1,
-      chargesOk && near(sum(l.charges), l.total_charges!),
+      chargesOk &&
+        (near(sum(l.charges), l.total_charges!) ||
+          near(noFpa, l.total_charges!)),
       `charge lines add to ${sum(l.charges)}, printed total ${l.total_charges}`,
     ),
   );

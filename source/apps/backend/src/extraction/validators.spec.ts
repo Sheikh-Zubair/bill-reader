@@ -39,6 +39,18 @@ describe('validateFacts', () => {
     ).toBeGreaterThanOrEqual(7);
   });
 
+  it('accepts a LESCO/IESCO net subtotal that excludes the FPA line', () => {
+    const f = facts({
+      charges: [
+        { type: 'energy', amount: 7348 },
+        { type: 'subsidy', amount: -566 },
+        { type: 'fpa', amount: 471 },
+      ],
+      total_charges: 6782,
+    });
+    expect(status(f, 'charges_total')).toBe('pass');
+  });
+
   it.each<
     [CheckId, Partial<BillFacts['level1']>, Partial<BillFacts['level1']>]
   >([

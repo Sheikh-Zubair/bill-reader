@@ -32,10 +32,23 @@ Field guide:
 - netMetering.printedIndicator: verbatim text that proves net metering / solar (e.g. "NET METERING CONNECTION", import/export meters, "Net Metering Benefit"); null if none.
 - printedSplit: energy vs tax percentage split if printed.`;
 
+const SUMMARY_BREAKDOWN_MAP = `Mapping for a "BILL CHARGES BREAKDOWN" summary table (each label's value is on the same row; on tilted photos follow the row carefully, the rows run Total Electricity Charges, Subsidies, Net Electricity Charges, Taxes, Current Bill, Arrears, Grand Total):
+  - Total Electricity Charges -> one charges line, suggestedType energy.
+  - Subsidies -> one charges line, suggestedType subsidy (skip if 0).
+  - Total FPA / FPA -> one charges line, suggestedType fpa.
+  - Net Electricity Charges -> total_charges (NOT a charges line).
+  - Taxes -> total_taxes, with an empty taxes list.
+  - Current Bill -> current_bill. Arrears -> arrears. Grand Total -> nothing (not a charge, not total_charges).
+  The charges list therefore has at most these three lines. Ignore handwritten numbers.
+  Row check: on these bills Net Electricity Charges + Taxes equals Current Bill, and Current Bill + Arrears equals Grand Total. If your readings break this, you have taken a value from the neighbouring row: re-read each row from its label. Still copy only printed values.`;
+
 const PROVIDER_GUIDES: Record<Provider, string> = {
   KE: `K-Electric layout: charges are listed under "Electricity Charges" (Fixed Charges, Variable Upto/Above units, Uniform Quarterly Adjustment, Fuel Charge Adjustment, Additional Surcharge (PHL)) with a printed subtotal; taxes under "Govt. Charges" (Electricity Duty, Sales Tax, KE MUCT (KMC), income tax) with a printed subtotal. "Amount for this month" is the current bill. Late amounts ("Payable after due date") may show two tiers with dates; list both. History is a 13-month units table; payment history shows Month, Bill Amount, Paid Amount, Pay Date. FCA line names the reference month (e.g. "FCA Feb-26").`,
-  LESCO: `LESCO layout: "BILL CHARGES BREAKDOWN" lists Total Electricity Charges, Subsidies, Net Electricity Charges, Taxes (one combined amount), Current Bill, Arrears, Grand Total. "PAYABLE WITHIN DUE DATE" is on the right; "L.P SURCHARGE" shows late surcharges and "PAYABLE AFTER DUE DATE" the late totals ("Upto <date>" and "After <date>"); "NOT TO BE PAID" means there is no late amount. Net-metered bills show several meter rows and the text "NET METERING CONNECTION"; credits end with "CR". Bill history has Month, Units, Bill (Rs.), Payment (Rs.) in two columns of months.`,
-  IESCO: `IESCO layout: same family as LESCO. "BILL CHARGES BREAKDOWN (RS.)" lists Total Electricity Charges, Subsidies, Net Electricity Charges, Taxes (combined, with a percentage), Current Bill, Arrears, Total FPA. Right panel has Payable Within Due Date, L.P Surcharge and Payable After Due Date ("Till <date>" / "After <date>"). Bill history has Month, Status, Units, Bill (Rs.), Payment (Rs.).`,
+  LESCO: `LESCO layout: "BILL CHARGES BREAKDOWN" lists Total Electricity Charges, Subsidies, Net Electricity Charges, Taxes (one combined amount), Current Bill, Arrears, Grand Total. "PAYABLE WITHIN DUE DATE" is on the right; "L.P SURCHARGE" shows late surcharges and "PAYABLE AFTER DUE DATE" the late totals ("Upto <date>" and "After <date>"); "NOT TO BE PAID" means there is no late amount. Net-metered bills show several meter rows and the text "NET METERING CONNECTION"; credits end with "CR". Bill history has Month, Units, Bill (Rs.), Payment (Rs.) in two columns of months.
+${SUMMARY_BREAKDOWN_MAP}
+Older LESCO bills instead print itemised lines (Energy Charges, F.C Surcharge, Fixed Charges, Fuel Price Adjustment, QTA) with a Total and itemised taxes (E.Duty, GST, ...); there, list every line normally.`,
+  IESCO: `IESCO layout: same family as LESCO. "BILL CHARGES BREAKDOWN (RS.)" lists Total Electricity Charges, Subsidies, Net Electricity Charges, Taxes (combined, with a percentage), Current Bill, Arrears, Total FPA. Right panel has Payable Within Due Date, L.P Surcharge and Payable After Due Date ("Till <date>" / "After <date>"). Bill history has Month, Status, Units, Bill (Rs.), Payment (Rs.).
+${SUMMARY_BREAKDOWN_MAP}`,
 };
 
 export function extractionUserPrompt(providerHint: Provider | null): string {
