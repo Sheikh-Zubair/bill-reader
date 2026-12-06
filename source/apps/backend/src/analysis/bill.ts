@@ -105,7 +105,10 @@ export function billSection(
             ? 'net-metered (solar)'
             : 'standard (no net-metering indicator printed)',
           printed_indicators: facts.netMetering.indicators,
-          meter_rows: facts.meters.map((m) => ({ kind: m.kind, units: m.units })),
+          meter_rows: facts.meters.map((m) => ({
+            kind: m.kind,
+            units: m.units,
+          })),
         },
         ['meters', 'history.units', 'printed text'],
         [

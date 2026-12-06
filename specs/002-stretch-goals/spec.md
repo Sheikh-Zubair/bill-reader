@@ -21,18 +21,18 @@ These finish feature 001's submission and MUST be done before any story in this 
 (deadline 2026-12-06 23:59 PKT). They are tracked as remaining tasks in
 `specs/001-utility-bill-decoder/tasks.md`.
 
-| # | Item | 001 task | Done when |
-|---|---|---|---|
-| P0-1 | Generate `output/level1.csv` and `output/level2.csv` on the test bills with the real model | T090 | 10 and 120 rows, original order, no empty cells |
-| P0-2 | Update the README AI usage section to the models actually used | T085 (amend) | Listed models/services match the configured provider |
-| P0-3 | Export the LLM trajectory (coding-agent chat history) and point to the AI prompts | — (guide §8.4) | Trajectory file committed; README links it |
-| P0-4 | Run the quickstart validation scenarios | T091 | V1–V9 pass |
-| P0-5 | Push to a public GitHub repository (default branch) | — (guide §8) | Repo reachable without login; last commit before the deadline |
-| P0-6 | Record the demo video (optional) | T092 | `demo/demo.mp4` ≤ 3 min, or linked in README |
+| #    | Item                                                                                       | 001 task       | Done when                                                     |
+| ---- | ------------------------------------------------------------------------------------------ | -------------- | ------------------------------------------------------------- |
+| P0-1 | Generate `output/level1.csv` and `output/level2.csv` on the test bills with the real model | T090           | 10 and 120 rows, original order, no empty cells               |
+| P0-2 | Update the README AI usage section to the models actually used                             | T085 (amend)   | Listed models/services match the configured provider          |
+| P0-3 | Export the LLM trajectory (coding-agent chat history) and point to the AI prompts          | — (guide §8.4) | Trajectory file committed; README links it                    |
+| P0-4 | Run the quickstart validation scenarios                                                    | T091           | V1–V9 pass                                                    |
+| P0-5 | Push to a public GitHub repository (default branch)                                        | — (guide §8)   | Repo reachable without login; last commit before the deadline |
+| P0-6 | Record the demo video (optional)                                                           | T092           | `demo/demo.mp4` ≤ 3 min, or linked in README                  |
 
 After Phase 0, every story below ships as its own commit so the submission is never left broken.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Understand each line item in English or Urdu (Priority: P1)
 
@@ -299,7 +299,7 @@ Public deployment:
 - Abuse/flooding; AI key exhaustion; host request time limits shorter than a bill reading; cold
   starts; multiple simultaneous visitors.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -397,7 +397,7 @@ General:
 - **Saved Bill**: Image fingerprint, facts fingerprint, extracted details, thumbnail, saved date.
 - **Solar Summary**: Import, export, net units, credit balance, estimated months of credit.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
