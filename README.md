@@ -4,6 +4,8 @@ Reads K-Electric, LESCO and IESCO electricity bill images, extracts the non-iden
 (Level 1), answers questions about the bill in plain English (Level 2), and generates `level1.csv` /
 `level2.csv` from the challenge templates. The web app and the CSV generator use the same code.
 
+> The same README is also at [`source/README.md`](source/README.md), the location the challenge guide asks for.
+
 ## Runtime and dependencies
 
 - Node.js **26 LTS** (`engines: >=26`), npm **11**
@@ -103,6 +105,8 @@ LLM trajectory (coding-agent prompts, responses and tool calls): [`trajectory/co
   guide does not show a worked example for those layouts.
 - Net-metered bills with several meter rows leave Level 1 readings `null` unless one row clearly matches the
   billed units.
+- Creased or tilted photos with faint print can still shift a row in the LESCO/IESCO "Bill Charges
+  Breakdown" table (seen on test bill IESCO_0002: taxes and current bill). The consistency checks flag it.
 - Bill estimates scale this bill's own rates linearly; tariff slabs and future rate changes are not modelled.
 - Sessions are in memory (2 h TTL); restarting the backend clears them. Single-user tool, no login.
 
