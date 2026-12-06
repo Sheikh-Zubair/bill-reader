@@ -110,7 +110,7 @@ SC-005; `POST /api/bills` with KESC_0008 returns quickstart V1 values (fake AI i
 - [x] T045 [US1] BillsController `POST /api/bills` (multer memory storage, `MAX_UPLOAD_MB`, MIME allow-list, throttle 10/min), `GET /api/bills/:id`, `DELETE /api/bills/:id` per contracts/rest-api.md; image buffer discarded after extraction in source/apps/backend/src/bills/bills.controller.ts and source/apps/backend/src/bills/bills.module.ts
 - [x] T046 [US1] Record fake-AI fixtures (transcriptions for the 5 training bills, incl. one with a deliberate discrepancy) in source/apps/backend/test/fixtures/fake-ai/
 - [x] T047 [US1] Eval harness `backend:eval` (real models; per-field accuracy, invented values, PII hits vs references, per-bill extraction and per-answer latency vs SC-007; JSON + console report) in source/apps/backend/src/eval/eval.ts and target in source/apps/backend/project.json
-- [X] T048 [US1] Run eval on training bills, iterate prompts/mapping until SC-001/SC-002/SC-005 met; record results and any remaining misses in specs/001-utility-bill-decoder/research.md (R-3 addendum)
+- [x] T048 [US1] Run eval on training bills, iterate prompts/mapping until SC-001/SC-002/SC-005 met; record results and any remaining misses in specs/001-utility-bill-decoder/research.md (R-3 addendum)
 
 **Checkpoint**: US1 delivers trustworthy Level 1 + extended facts via API and eval.
 
@@ -215,7 +215,7 @@ V9 through the browser; axe checks pass.
 - [x] T087 Security pass: helmet headers, CORS, throttling, upload limits, path guard, no secrets/PII in logs (grep logs during eval), `npm audit` in source/
 - [x] T088 Accessibility + visual polish pass (contrast AA in both themes, focus rings, reduced motion, 390px/768px/1440px layouts) across source/apps/frontend/src/
 - [x] T089 Ponytail-style review of the whole diff (bugs, security, missing tests, slow paths, code to cut); fix findings across source/
-- [X] T090 Generate final submission files with real models: `npx nx run backend:generate -- --bills ../docs/test/bills --templates ../docs/test/csv --out ../output`; verify 10/120 rows, no empty cells, row order in output/level1.csv and output/level2.csv
+- [x] T090 Generate final submission files with real models: `npx nx run backend:generate -- --bills ../docs/test/bills --templates ../docs/test/csv --out ../output`; verify 10/120 rows, no empty cells, row order in output/level1.csv and output/level2.csv
 - [ ] T091 Run quickstart.md validation scenarios V1–V9 and the automated checks; record results in specs/001-utility-bill-decoder/quickstart.md
 - [ ] T092 [P] Optional demo recording (≤ 3 min) in demo/demo.mp4
 
