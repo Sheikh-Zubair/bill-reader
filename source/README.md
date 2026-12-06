@@ -6,6 +6,8 @@ Reads K-Electric, LESCO and IESCO electricity bill images, extracts the non-iden
 
 > The same README is also at the repository root ([`../README.md`](../README.md)).
 
+Demo video (2:45, real model, not sped up): [`../demo/demo.webm`](../demo/demo.webm).
+
 ## Runtime and dependencies
 
 - Node.js **26 LTS** (`engines: >=26`), npm **11**
