@@ -30,6 +30,8 @@ module.exports = async function () {
     start(E2E_UNCONFIGURED_PORT, {
       AI_MODE: 'real',
       MODEL_PROVIDER: 'anthropic',
+      EXTRACTION_MODEL: 'claude-haiku-4-5',
+      ANSWER_MODEL: 'claude-haiku-4-5',
       ANTHROPIC_API_KEY: '',
     }),
   ];
