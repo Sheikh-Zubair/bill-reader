@@ -32,6 +32,10 @@ These finish feature 001's submission and MUST be done before any story in this 
 
 After Phase 0, every story below ships as its own commit so the submission is never left broken.
 
+**Status (2026-12-06)**: P0-1, P0-2, P0-3 and P0-5 done (CSVs regenerated with the allowed model
+`gpt-5-mini`; clean-clone setup and app start verified). P0-4 is only partly done (clean-clone run,
+not the full V1–V9 list). P0-6 (demo video) is open.
+
 ## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Understand each line item in English or Urdu (Priority: P1)
@@ -333,7 +337,8 @@ Reminder and estimate (US3):
 Alerts (US4):
 
 - **FR-010**: The summary MUST show alerts for: units ≥ 30% above the previous-months average (with
-  at least 6 months of history), and months with zero or partial payment.
+  at least 6 months of history), and months with zero or partial payment. It MUST also show an
+  informational alert when the fuel adjustment (FPA/FCA) is at least 10% of the current bill.
 - **FR-011**: Every number in an alert MUST come from the bill or the existing deterministic
   calculations.
 

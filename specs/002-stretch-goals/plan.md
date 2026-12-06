@@ -179,7 +179,8 @@ apps as `@bill-reader/analysis`). Frontend features stay grouped by folder as in
 
 ## Delivery order
 
-The spec's Phase 0 (submission) is complete. First commit: move `analysis` into `libs/analysis` with no
+The spec's Phase 0 is done except the full quickstart run (P0-4) and the demo video (P0-6); see the
+status note in spec.md. First commit: move `analysis` into `libs/analysis` with no
 behaviour change (all 001 tests stay green). Then one commit per story:
 US1 → US3 → US4 → US2 → US6 → US8 → US7 → US5 → US9 → US10.
 
