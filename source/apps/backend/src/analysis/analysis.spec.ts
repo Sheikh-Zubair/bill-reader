@@ -183,7 +183,10 @@ describe('bill analysis', () => {
       reference_month: '2026-02',
     });
     expect(value(billSection(LESCO_NM, 'netMetering'))).toMatchObject({
-      isNetMetered: true,
+      connection: 'net-metered (solar)',
+    });
+    expect(value(billSection(KE, 'netMetering'))).toMatchObject({
+      connection: 'standard (no net-metering indicator printed)',
     });
     expect(billSection(LESCO_NM, 'latePayment').available).toBe(false);
   });

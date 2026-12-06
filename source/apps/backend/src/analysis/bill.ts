@@ -98,8 +98,15 @@ export function billSection(
       });
     }
     case 'netMetering':
+      // Plain wording so answers don't echo internal field names like "isNetMetered = null".
       return ok(
-        facts.netMetering,
+        {
+          connection: facts.netMetering.isNetMetered
+            ? 'net-metered (solar)'
+            : 'standard (no net-metering indicator printed)',
+          printed_indicators: facts.netMetering.indicators,
+          meter_rows: facts.meters.map((m) => ({ kind: m.kind, units: m.units })),
+        },
         ['meters', 'history.units', 'printed text'],
         [
           facts.netMetering.isNetMetered
