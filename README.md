@@ -7,8 +7,8 @@ Reads K-Electric, LESCO and IESCO electricity bill images, extracts the non-iden
 ## Runtime and dependencies
 
 - Node.js **26 LTS** (`engines: >=26`), npm **11**
-- Exact dependency versions are pinned in [`package-lock.json`](package-lock.json) (install with `npm ci`).
-- Nx 24 monorepo: `apps/backend` (NestJS 12), `apps/frontend` (React 19 + Vite 8 + Tailwind 4),
+- Exact dependency versions are pinned in [`source/package-lock.json`](source/package-lock.json) (install with `npm ci`).
+- Nx 24 monorepo in `source/`: `apps/backend` (NestJS 12), `apps/frontend` (React 19 + Vite 8 + Tailwind 4),
   `libs/contracts` (zod schemas shared by both), `apps/backend-e2e`, `apps/frontend-e2e` (Playwright).
 
 ## Setup
@@ -42,7 +42,7 @@ From `source/` (defaults shown; paths are relative to `source/`):
 npx nx run backend:generate -- --bills ../docs/test/bills --templates ../docs/test/csv --out ../output
 ```
 
-- Writes `../output/level1.csv` (one JSON per bill) and `../output/level2.csv` (one answer per row),
+- Writes `output/level1.csv` (one JSON per bill) and `output/level2.csv` (one answer per row),
   keeping the template's columns, row order, `bill_id`, `question_id` and `question`.
 - Runs are resumable: results are cached in `source/.cache/` (non-identifying facts and answers only,
   never images). Add `--fresh` to clear the cache and recompute. `--concurrency N` limits parallel AI calls.
@@ -51,6 +51,8 @@ npx nx run backend:generate -- --bills ../docs/test/bills --templates ../docs/te
 The same run is available in the app on the **Batch results** page (folders relative to the repository root).
 
 ## Tests
+
+From `source/`:
 
 ```bash
 npx nx run-many -t lint typecheck test          # unit tests (no API key needed)
@@ -72,9 +74,9 @@ without an API key.
 | OCR                    | none                                                                                                                                                                                                                                                                                                                                                           |
 | AI coding tools        | GitHub Copilot (VS Code agent mode, Claude Opus) with Spec Kit (`/speckit-*` commands) and the Ponytail ruleset                                                                                                                                                                                                                                                |
 
-Prompts used by the solution: [`apps/backend/src/ai/prompts/`](apps/backend/src/ai/prompts/).
-Specification, plan and task list: [`../specs/001-utility-bill-decoder/`](../specs/001-utility-bill-decoder/).
-LLM trajectory (coding-agent prompts, responses and tool calls): [`../trajectory/copilot-chat.md`](../trajectory/copilot-chat.md).
+Prompts used by the solution: [`source/apps/backend/src/ai/prompts/`](source/apps/backend/src/ai/prompts/).
+Specification, plan and task list: [`specs/001-utility-bill-decoder/`](specs/001-utility-bill-decoder/).
+LLM trajectory (coding-agent prompts, responses and tool calls): [`trajectory/copilot-chat.md`](trajectory/copilot-chat.md).
 
 ## Key design decisions
 

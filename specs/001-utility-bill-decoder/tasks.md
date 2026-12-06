@@ -210,7 +210,7 @@ V9 through the browser; axe checks pass.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [x] T085 [P] README: runtime (Node 26, npm 11), exact install/start/generate commands, env vars, AI usage section (models, APIs, services, coding tools incl. GitHub Copilot + Ponytail; "none" where unused; statement that no prebuilt invoice/receipt extraction service is used per FR-032), key design decisions, result-cache note (FR-033), known limitations, future features (history, duplicate detection) in source/README.md
+- [x] T085 [P] README: runtime (Node 26, npm 11), exact install/start/generate commands, env vars, AI usage section (models, APIs, services, coding tools incl. GitHub Copilot + Ponytail; "none" where unused; statement that no prebuilt invoice/receipt extraction service is used per FR-032), key design decisions, result-cache note (FR-033), known limitations, future features (history, duplicate detection) in README.md (repo root)
 - [x] T086 [P] Export prompts + LLM trajectory notes for submission (FR-034) in source/apps/backend/src/ai/prompts/README.md
 - [x] T087 Security pass: helmet headers, CORS, throttling, upload limits, path guard, no secrets/PII in logs (grep logs during eval), `npm audit` in source/
 - [x] T088 Accessibility + visual polish pass (contrast AA in both themes, focus rings, reduced motion, 390px/768px/1440px layouts) across source/apps/frontend/src/
