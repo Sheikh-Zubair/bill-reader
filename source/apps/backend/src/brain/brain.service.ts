@@ -14,7 +14,7 @@ import { APP_CONFIG, type AppConfig } from '../config/env';
 import { ANSWER_MODEL, type AnswerModelProvider } from '../ai/ai.module';
 import { toAiError } from '../ai/model.factory';
 import { brainSystemPrompt, groundingRetryMessage } from '../ai/prompts/brain';
-import { collectNumbers, ungroundedNumbers } from './grounding';
+import { collectNumbers, internalNames, ungroundedNumbers } from './grounding';
 import { buildTools } from './tools';
 
 type Turn = { text: string; toolOutputs: string[]; toolNames: string[] };
@@ -89,8 +89,9 @@ export class BrainService {
     let turns = [first];
     let final = first;
     let ungrounded = ungroundedNumbers(first.text, pool(turns));
-    if (ungrounded.length) {
-      final = await run(groundingRetryMessage(ungrounded));
+    const jargon = internalNames(first.text);
+    if (ungrounded.length || jargon.length) {
+      final = await run(groundingRetryMessage(ungrounded, jargon));
       turns = [first, final];
       ungrounded = ungroundedNumbers(final.text, pool(turns));
     }

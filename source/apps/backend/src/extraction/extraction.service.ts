@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { BillFacts } from '@bill-reader/contracts';
+import type { BillFacts, ValidationCheck } from '@bill-reader/contracts';
 import { AppError } from '../common/app-error';
 import { redactPii } from '../common/pii-guard';
 import { APP_CONFIG, type AppConfig } from '../config/env';
@@ -73,11 +73,50 @@ export class ExtractionService {
     }
 
     const report = buildReport(checks, failing.length > 0);
+    let best = { facts, checks, report };
+    if (needsSecondReading(facts, checks)) {
+      try {
+        const second = toFacts(
+          await this.reader.transcribe(image, providerHint),
+          ids,
+        );
+        const secondChecks = validateFacts(second);
+        if (score(second, secondChecks) > score(facts, checks)) {
+          best = {
+            facts: second,
+            checks: secondChecks,
+            report: buildReport(secondChecks, true),
+          };
+        }
+      } catch (err) {
+        this.logger.warn(
+          `second reading failed for ${opts.billId}: ${(err as AppError).code ?? 'error'}`,
+        );
+      }
+    }
     this.logger.log(
-      `${opts.billId}: ${Date.now() - started} ms, ${failing.length ? 're-read' : 'single pass'}, ${report.flaggedFields.length} flagged`,
+      `${opts.billId}: ${Date.now() - started} ms, ${failing.length ? 're-read' : 'single pass'}, ${best.report.flaggedFields.length} flagged`,
     );
-    return scrub({ ...facts, validation: report });
+    return scrub({ ...best.facts, validation: best.report });
   }
+}
+
+type Facts = Omit<BillFacts, 'validation'>;
+const failed = (checks: ValidationCheck[]) =>
+  checks.filter((c) => c.status === 'fail').length;
+const historyUnits = (f: Facts) =>
+  f.history.filter((h) => h.units !== null).length;
+
+/** Still-failing checks or a history that lost most of its units get one more full reading. */
+export function needsSecondReading(f: Facts, checks: ValidationCheck[]) {
+  const weakHistory =
+    f.history.length >= 6 && historyUnits(f) < f.history.length / 2;
+  return failed(checks) > 0 || weakHistory;
+}
+
+/** Fewer failing checks wins; then more history months with units. */
+export function score(f: Facts, checks: ValidationCheck[]) {
+  return -failed(checks) * 100 + historyUnits(f);
 }
 
 /** Replaces only the re-read values that come with evidence. */

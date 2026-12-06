@@ -47,6 +47,18 @@ export function brainSystemPrompt(facts: BillFacts): string {
   return `${BRAIN_RULES}\n\nBill facts (JSON, amounts in PKR, negative = credit):\n${JSON.stringify(context)}`;
 }
 
-export function groundingRetryMessage(ungrounded: string[]): string {
-  return `Your answer contains numbers that are not in the bill facts or any tool result: ${ungrounded.join(', ')}. Recompute them with the tools or remove them, then give the complete corrected answer only.`;
+export function groundingRetryMessage(
+  ungrounded: string[],
+  jargon: string[] = [],
+): string {
+  const parts = [];
+  if (ungrounded.length)
+    parts.push(
+      `Your answer contains numbers that are not in the bill facts or any tool result: ${ungrounded.join(', ')}. Recompute them with the tools or remove them.`,
+    );
+  if (jargon.length)
+    parts.push(
+      `Your answer uses internal names (${jargon.join(', ')}). Describe what is printed on the bill in plain words instead.`,
+    );
+  return `${parts.join(' ')} Then give the complete corrected answer only.`;
 }

@@ -1,4 +1,33 @@
-import { collectNumbers, numbersIn, ungroundedNumbers } from './grounding';
+import {
+  collectNumbers,
+  internalNames,
+  numbersIn,
+  ungroundedNumbers,
+} from './grounding';
+
+describe('internalNames', () => {
+  it('finds field and tool names', () => {
+    expect(
+      internalNames(
+        'The netMetering section shows isNetMetered is null (get_bill_section, units_consumed).',
+      ),
+    ).toEqual([
+      'netMetering',
+      'isNetMetered',
+      'null',
+      'get_bill_section',
+      'units_consumed',
+    ]);
+  });
+
+  it('passes plain answers', () => {
+    expect(
+      internalNames(
+        'This is a standard connection: one meter, 371 units, no export units printed.',
+      ),
+    ).toEqual([]);
+  });
+});
 
 describe('numbersIn', () => {
   it('reads money, units and percentages with separators', () => {

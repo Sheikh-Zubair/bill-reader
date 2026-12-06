@@ -116,6 +116,38 @@ describe('ExtractionService', () => {
     expect(facts.validation.rereadPerformed).toBe(true);
   });
 
+  it('reads the whole bill again when checks still fail and keeps the better reading', async () => {
+    const bad = makeTranscription(
+      { payable_within_due_date: '3430', payable_after_due_date: '3016' },
+      { providerPrinted: 'K-Electric' },
+    );
+    const good = makeTranscription(
+      { payable_within_due_date: '3430', payable_after_due_date: '3716' },
+      { providerPrinted: 'K-Electric' },
+    );
+    const reader = new StubReader(bad);
+    let call = 0;
+    reader.transcribe = async () => {
+      reader.transcribeCalls++;
+      return call++ === 0 ? bad : good;
+    };
+    const facts = await service(reader).extract(png, { billId: 'b5' });
+    expect(reader.transcribeCalls).toBe(2);
+    expect(facts.level1.payable_after_due_date).toBe(3716);
+    expect(facts.validation.flaggedFields).toEqual([]);
+  });
+
+  it('keeps the first reading when the second is no better', async () => {
+    const t = makeTranscription(
+      { payable_within_due_date: '3430', payable_after_due_date: '3016' },
+      { providerPrinted: 'K-Electric' },
+    );
+    const reader = new StubReader(t);
+    const facts = await service(reader).extract(png, { billId: 'b6' });
+    expect(reader.transcribeCalls).toBe(2);
+    expect(facts.level1.payable_after_due_date).toBe(3016);
+  });
+
   it('rejects images that are not electricity bills', async () => {
     const t = { ...makeTranscription(), isElectricityBill: false };
     await expect(

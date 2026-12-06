@@ -12,6 +12,13 @@ const DATE_PATTERNS = [
   /\b(?:19|20)\d{2}\b/g,
 ];
 const NUMBER = /-?\d[\d,]*(?:\.\d+)?/g;
+// Field and tool names from the facts schema that must not reach a customer.
+const JARGON =
+  /\b(?:null|undefined|is[A-Z]\w+|[a-z]+[A-Z]\w*|[a-z]+_[a-z_]+|level1|get_\w+)\b/g;
+
+export function internalNames(answer: string): string[] {
+  return [...new Set(answer.match(JARGON) ?? [])];
+}
 // Small whole numbers are counts in prose ("3 months", "12 months"); they are not checked.
 const SMALL_INT_MAX = 12;
 
